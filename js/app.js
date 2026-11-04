@@ -24,7 +24,7 @@ function initDynamicWordSwitcher() {
   const dynamicWordEl = document.getElementById('dynamic-word');
   if (!dynamicWordEl) return;
 
-  const words = ['Patrimonio', 'Casa', 'Finca', 'Vehículo', 'Inversión'];
+  const words = ['Casa', 'Finca', 'Hogar', 'Propiedad', 'Patrimonio'];
   let index = 0;
 
   setInterval(() => {
@@ -729,21 +729,22 @@ function updatePricingCalculator() {
 
   if (featuresList) {
     let featuresHTML = `
-      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Checklist técnico de 45 puntos por visita</li>
-      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Reporte fotográfico con firma digital SHA-256</li>
-      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Ventilación de ambientes y purga de tuberías</li>
+      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Revisión completa de grifos, llaves de gas, ventanas y cerraduras</li>
+      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Fotos claras y reporte directo a tu WhatsApp en cada visita</li>
+      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Ventilación anti-moho y recogida de correspondencia recibida</li>
+      <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Bóveda de llaves con precinto de seguridad inviolable</li>
     `;
 
     if (zone === 'urbana') {
-      featuresHTML += `<li class="flex items-center gap-2"><span class="text-sky-400 font-bold">✓</span> Cobertura Casco Urbano Pasto (Respuesta &lt; 45 min)</li>`;
+      featuresHTML += `<li class="flex items-center gap-2"><span class="text-sky-400 font-bold">✓</span> Pasto Casco Urbano (Morasurco, Maridiaz, Pandiaco, etc.)</li>`;
     } else if (zone === 'suburbana') {
-      featuresHTML += `<li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Cobertura Suburbana (Chachagüí / Catambuco / Aeropuerto)</li>`;
+      featuresHTML += `<li class="flex items-center gap-2"><span class="text-amber-400 font-bold">✓</span> Chachagüí, Aeropuerto, Catambuco y periferia</li>`;
     } else if (zone === 'rural') {
-      featuresHTML += `<li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Cobertura Rural Campestre (La Cocha / Tangua / Inspección Linderos)</li>`;
+      featuresHTML += `<li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> La Cocha, Tangua y fincas campestres</li>`;
     }
 
     if (vehicle !== 'ninguno') {
-      featuresHTML += `<li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Encendido semanal de motor & revisión presión de neumáticos</li>`;
+      featuresHTML += `<li class="flex items-center gap-2"><span class="text-cyan-400 font-bold">✓</span> Encendido de motor 20 min, batería y aire de llantas</li>`;
     }
 
     featuresList.innerHTML = featuresHTML;
