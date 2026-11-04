@@ -226,71 +226,42 @@
     <!-- TODO EL CONTENIDO DE LA WEB FLOTANDO SUAVEMENTE ENCIMA DEL VIDEO -->
     <div class="relative z-10 w-full">
 
-      <!-- HERO FLOTANTE INICIAL (TEXTO ETÉREO PROTEGIDO CON SCRIM GRADIENT WCAG 2.2 AA) -->
-      <section class="hero-container min-h-[92vh] flex flex-col justify-center pt-28 pb-16 px-6 sm:px-10" id="guardian-hero-section">
+      <!-- HERO FLOTANTE INICIAL: LIMPIO, CORDIAL Y DIRECTO -->
+      <section class="hero-container min-h-[88vh] flex flex-col justify-center pt-28 pb-16 px-6 sm:px-10" id="guardian-hero-section">
         <div class="hero-backdrop"></div>
-        <div class="hero-content max-w-5xl mx-auto w-full text-center flex flex-col items-center gap-5">
+        <div class="hero-content max-w-4xl mx-auto w-full text-center flex flex-col items-center gap-6">
           
-          <!-- GANCHO CONVERSACIONAL DE ENTRADA (HUMAN-FIRST COPYWRITING) -->
-          <div class="w-full max-w-2xl mx-auto px-4 py-2.5 rounded-2xl bg-slate-950/85 backdrop-blur-md border border-amber-400/40 text-center shadow-xl">
-            <span class="text-amber-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 mb-0.5">
-              <span class="material-symbols-outlined text-sm text-amber-400">flight_takeoff</span>
-              ¿Viajas y comienzas a preguntarte a quién le recomiendas la casa?
-            </span>
-            <span class="text-slate-200 text-xs sm:text-sm font-medium">
-              <strong class="text-white">¡No comprometas a familiares ni la dejes a la suerte!</strong> Cuidamos tu casa y te enviamos fotos en tiempo real.
-            </span>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            CUIDADO Y CUSTODIA DE CASAS · PASTO & NARIÑO
           </div>
 
-          <!-- Titular Semántico con Rotador Dinámico -->
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] max-w-4xl mx-auto">
-            Viaja con total calma. <br class="hidden sm:inline">
-            Nosotros cuidamos tu <span id="dynamic-word" class="hero-dynamic-serif text-amber-300">Casa</span> como si fuera nuestra.
+          <!-- Titular Humano, Cercano y Contundente -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] max-w-3xl mx-auto">
+            ¿Sales de viaje? <br>
+            Nosotros cuidamos tu <span id="dynamic-word" class="hero-dynamic-serif text-amber-300">Casa</span>.
           </h1>
 
-          <p class="text-base sm:text-lg md:text-xl text-slate-100 font-normal leading-relaxed max-w-3xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            ¿Unas vacaciones cortas o vives en otra ciudad? Revisamos grifos, gas, cerraduras y vehículos. Te enviamos fotos y reporte a tu WhatsApp después de cada visita.
+          <p class="text-base sm:text-lg md:text-xl text-slate-100 font-normal leading-relaxed max-w-2xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            No comprometas a familiares ni te preocupes por fugas o cerraduras. Cuidamos tu hogar en vacaciones o ausencias largas y te enviamos fotos a tu WhatsApp.
           </p>
 
-          <!-- SELECTOR RÁPIDO DE MODALIDAD: VACACIONES VS AUSENCIAS LARGAS -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl w-full text-left my-1">
-            <div onclick="scrollToSection('calculadora'); document.getElementById('calc-frequency').value='quincenal';" class="p-4 rounded-2xl bg-black/65 backdrop-blur-md border border-amber-400/35 hover:border-amber-400 cursor-pointer transition-all hover:scale-[1.02] shadow-lg group">
-              <div class="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider mb-1">
-                <span class="material-symbols-outlined text-base text-amber-400">beach_access</span>
-                <span>Vacaciones & Escapadas Cortas</span>
-              </div>
-              <p class="text-xs text-slate-200 leading-snug">
-                Por días o semanas: cerramos el paso a fugas, recogemos correspondencia y te enviamos fotos para que descanses sin dudas.
-              </p>
-            </div>
-
-            <div onclick="scrollToSection('calculadora'); document.getElementById('calc-frequency').value='mensual';" class="p-4 rounded-2xl bg-black/65 backdrop-blur-md border border-cyan-400/35 hover:border-cyan-400 cursor-pointer transition-all hover:scale-[1.02] shadow-lg group">
-              <div class="flex items-center gap-2 text-cyan-300 font-bold text-xs uppercase tracking-wider mb-1">
-                <span class="material-symbols-outlined text-base text-cyan-400">luggage</span>
-                <span>Ausencias Largas o Vives Fuera</span>
-              </div>
-              <p class="text-xs text-slate-200 leading-snug">
-                Para propietarios en Bogotá o el exterior: ventilación anti-moho, encendido de tu camioneta y llaves en bóveda segura.
-              </p>
-            </div>
-          </div>
-
-          <!-- Jerarquía CRO (Fitts' Law): 1 Primario Destacado + 1 Secundario Ghost -->
+          <!-- Botones de Acción Claros -->
           <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
             <button onclick="scrollToSection('calculadora')" class="btn bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black px-8 py-4 rounded-full shadow-[0_10px_30px_rgba(212,175,55,0.4)] hover:scale-105 transition-all text-sm flex items-center gap-2" aria-label="Cotizar Plan de Custodia">
               <span class="material-symbols-outlined text-base font-bold">calculate</span>
-              <span>Cotizar mi Plan en 1 Minuto</span>
+              <span>Cotizar mi Plan</span>
             </button>
             <button onclick="scrollToSection('pilares')" class="btn bg-slate-950/60 hover:bg-slate-900/80 text-slate-100 hover:text-white border border-white/30 hover:border-amber-400/50 backdrop-blur-md font-bold px-8 py-4 rounded-full transition-all text-sm flex items-center gap-2" aria-label="Ver Qué Hacemos por tu Casa">
               <span class="material-symbols-outlined text-base">checklist</span>
-              <span>Ver Qué Hacemos por tu Casa</span>
+              <span>Ver Qué Incluye</span>
             </button>
           </div>
 
           <div class="flex items-center justify-center gap-6 sm:gap-8 mt-2 text-xs font-semibold text-slate-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Fotos Directas a tu WhatsApp</span>
-            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Llaves en Bóveda Cifrada</span>
-            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Visitas en Pasto y Nariño</span>
+            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Fotos a tu WhatsApp</span>
+            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Llaves en Bóveda</span>
+            <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Tu Vehículo al Día</span>
           </div>
 
         </div>
@@ -300,33 +271,33 @@
       <section class="section max-w-6xl mx-auto px-6" id="diferencia">
         <div class="section-header text-center">
           <span class="section-tag">Tranquilidad Real</span>
-          <h2 class="section-title">La diferencia entre angustia y viajar con total calma</h2>
-          <p class="section-subtitle">Las casas solas sufren imprevistos silenciosos. Así te evitamos dolores de cabeza.</p>
+          <h2 class="section-title">¿Por qué no dejarle las llaves a un conocido?</h2>
+          <p class="section-subtitle">Cuidar una casa sola requiere tiempo y atención que un familiar o vecino ocupado no siempre tiene.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           <!-- Columna 1: Tradicional -->
           <div class="p-8 sm:p-10 rounded-3xl bg-red-950/30 backdrop-blur-xl border border-red-500/20 text-white shadow-2xl">
             <div class="flex items-center gap-2 text-red-400 font-bold text-xs uppercase tracking-widest mb-3">
-              <span class="material-symbols-outlined text-sm">cancel</span> La pesadilla tradicional de encargar la casa
+              <span class="material-symbols-outlined text-sm">cancel</span> Dejarle las llaves a un conocido
             </div>
-            <h3 class="text-2xl font-bold text-white mb-4">Dejarle las llaves a un conocido o vecino</h3>
+            <h3 class="text-xl font-bold text-white mb-4">El riesgo de encargar favores</h3>
             <ul class="space-y-3.5 text-slate-300 text-sm">
               <li class="flex items-start gap-2.5">
                 <span class="text-red-400 font-bold">✕</span>
-                <span>Comprometer a familiares o vecinos que tienen sus propios afanes y se les olvida pasar.</span>
+                <span>Pedir favores incómodos a familiares ocupados.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-red-400 font-bold">✕</span>
-                <span>Goteos o fugas silenciosas que nadie ve hasta que dañan pisos de madera y techos.</span>
+                <span>Fugas de agua o gas que nadie nota a tiempo.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-red-400 font-bold">✕</span>
-                <span>Regresar y encontrar la casa oliendo a humedad, closets con moho o el carro sin batería.</span>
+                <span>Volver y encontrar humedad, polvo o el carro sin batería.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-red-400 font-bold">✕</span>
-                <span>Viajar con la duda constante: "¿Será que cerré bien el gas? ¿Habrá entrado agua?"</span>
+                <span>La duda durante todo el viaje de si todo está bien.</span>
               </li>
             </ul>
           </div>
@@ -334,147 +305,121 @@
           <!-- Columna 2: Guardian -->
           <div class="p-8 sm:p-10 rounded-3xl bg-black/60 backdrop-blur-xl border border-amber-400/30 text-white shadow-2xl">
             <div class="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-widest mb-3">
-              <span class="material-symbols-outlined text-sm">verified</span> La tranquilidad con Casa Guardian
+              <span class="material-symbols-outlined text-sm">verified</span> Con Casa Guardian
             </div>
-            <h3 class="text-2xl font-bold text-white mb-4">Cuidado profesional, discreto y puntual</h3>
+            <h3 class="text-xl font-bold text-white mb-4">Cuidado puntual y profesional</h3>
             <ul class="space-y-3.5 text-slate-200 text-sm">
               <li class="flex items-start gap-2.5">
                 <span class="text-emerald-400 font-bold">✓</span>
-                <span>Oficiales de confianza que revisan punto por punto grifos, gas, cerraduras y ventanas.</span>
+                <span>Revisamos agua, gas, ventanas y cerraduras.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-emerald-400 font-bold">✓</span>
-                <span>Fotos y reporte directo a tu WhatsApp en cada visita: tú ves tu casa en tiempo real.</span>
+                <span>Fotos y reporte a tu WhatsApp en cada visita.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-emerald-400 font-bold">✓</span>
-                <span>Encendemos tu carro o camioneta 20 minutos para que arranque al primer toque al volver.</span>
+                <span>Encendemos tu vehículo para que arranque al volver.</span>
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="text-emerald-400 font-bold">✓</span>
-                <span>Llaves bajo estricta bóveda de seguridad: nadie ingresa sin tu autorización expresa.</span>
+                <span>Llaves en bóveda segura con entrega garantizada.</span>
               </li>
             </ul>
           </div>
         </div>
       </section>
 
-    <!-- 4 PILARES CON PRESENTACIÓN LIMPIA Y LENGUAJE HUMANO COTIDIANO -->
-    <!-- SERVICIOS INTEGRALES — ARQUITECTURA BENTO GRID -->
-    <section class="section max-w-7xl mx-auto px-6" id="pilares">
-      <div class="section-header text-center mb-12">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-widest mb-3 shadow-lg">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Cuidado Profesional a tu Medida
-        </span>
-        <h2 class="text-3xl md:text-5xl font-extrabold text-white leading-tight tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] mb-3">
-          Lo que hacemos por tu casa mientras viajas con total tranquilidad
-        </h2>
-        <p class="text-slate-200 text-sm md:text-base max-w-2xl mx-auto font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-          Nos encargamos de las cosas cotidianas que más preocupan cuando la casa queda sola, tanto en vacaciones cortas como en ausencias de meses.
-        </p>
-      </div>
+      <!-- SERVICIOS INTEGRALES: BREVES, CLAROS Y DIRECTOS -->
+      <section class="section max-w-7xl mx-auto px-6" id="pilares">
+        <div class="section-header text-center mb-10">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-widest mb-3 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Servicios a tu Medida
+          </span>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] mb-2">
+            Lo que hacemos por tu casa mientras viajas
+          </h2>
+          <p class="text-slate-200 text-sm max-w-xl mx-auto">
+            Cuidamos los detalles cotidianos que más preocupan en vacaciones o ausencias largas.
+          </p>
+        </div>
 
-      <div class="bento-grid grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="bento-grid grid grid-cols-1 md:grid-cols-12 gap-6">
 
-        <!-- Card 1: Revisión Integral del Hogar (Span 7) -->
-        <article class="bento-card col-span-1 md:col-span-7 bento-card-light flex flex-col justify-between group">
-          <div class="bento-card-header relative h-64 overflow-hidden rounded-t-2xl">
-            <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Supervisión e Inspección del Hogar" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"/>
-            <div class="bento-hud-overlay">
-              <div class="flex justify-between items-center">
-                <span class="hud-badge">📸 FOTOS EN TIEMPO REAL</span>
-                <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-mono font-bold rounded-full border border-emerald-500/40 flex items-center gap-1.5"><span class="pulse-dot"></span> REVISIÓN COMPLETA</span>
-              </div>
-              <div class="hud-telemetry-tag">
-                <span class="material-symbols-outlined text-cyan-400">verified_user</span>
-                <span>Reporte Directo a tu WhatsApp</span>
+          <!-- Card 1: Revisión del Hogar -->
+          <article class="bento-card col-span-1 md:col-span-7 bento-card-light flex flex-col justify-between group">
+            <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
+              <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Supervisión e Inspección del Hogar" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"/>
+              <div class="bento-hud-overlay">
+                <span class="hud-badge">📸 FOTOS EN CADA VISITA</span>
               </div>
             </div>
-          </div>
-          <div class="p-6">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">REVISIÓN DEL HOGAR</div>
-            <h3 class="text-2xl font-extrabold text-white mb-2">Cero fugas de agua, cero escapes de gas y cerraduras seguras</h3>
-            <p class="text-slate-200 text-sm leading-relaxed mb-4">
-              Inspeccionamos grifos, sanitarios, llaves de gas, ventanas y puertas de acceso. Abrimos ventanas para ventilar y combatir el moho y los malos olores del encierro. Al terminar cada visita, recibes fotos claras en tu WhatsApp para tu total tranquilidad.
-            </p>
-            <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-300 border-t border-white/10 pt-3">
-              <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1 text-emerald-400"><span class="font-bold">✓</span> Ventilación Anti-Moho</span>
-                <span class="flex items-center gap-1 text-emerald-400"><span class="font-bold">✓</span> Recogida de Correo</span>
-              </div>
-              <button type="button" id="btn-open-demo-report" onclick="event.preventDefault(); event.stopPropagation(); openDemoReportModal();" class="inline-flex items-center gap-1.5 text-amber-300 hover:text-white bg-amber-400/10 hover:bg-amber-400/25 border border-amber-400/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95" aria-label="Abrir reporte de inspección demo en vivo">
-                <span class="material-symbols-outlined text-sm">visibility</span>
-                <span>Ver Reporte de Ejemplo →</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 2: Care Vehicular (Span 5) -->
-        <article class="bento-card col-span-1 md:col-span-5 bento-card-light flex flex-col justify-between group">
-          <div class="bento-card-header relative h-64 overflow-hidden rounded-t-2xl">
-            <picture>
-              <source srcset="img/camioneta-lujo.webp" type="image/webp">
-              <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Cuidado Vehicular en Garaje Privado Nariño" width="800" height="500" loading="lazy" decoding="async" src="img/camioneta-lujo.jpg"/>
-            </picture>
-            <div class="bento-hud-overlay">
-              <span class="hud-badge">🚗 CUIDADO VEHICULAR</span>
-              <div class="hud-telemetry-tag">
-                <span class="material-symbols-outlined text-emerald-400">battery_charging_full</span>
-                <span>Calentamiento de Motor & Batería</span>
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white mb-2">Revisión completa de tu casa</h3>
+              <p class="text-slate-200 text-sm leading-relaxed mb-4">
+                Revisamos agua, gas, puertas y ventanas. Ventilamos para evitar humedad y te enviamos fotos al WhatsApp en cada visita.
+              </p>
+              <div class="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-slate-300">
+                <span class="text-emerald-400 font-bold">✓ Cero fugas ni humedad</span>
+                <button type="button" onclick="event.preventDefault(); openDemoReportModal();" class="text-amber-300 hover:text-white font-bold">Ver Reporte Demo →</button>
               </div>
             </div>
-          </div>
-          <div class="p-6">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">VEHÍCULOS EN GARAJE</div>
-            <h3 class="text-xl font-extrabold text-white mb-2">Tu carro o camioneta listo para arrancar cuando vuelvas</h3>
-            <p class="text-slate-200 text-sm leading-relaxed mb-4">
-              Encendemos tu vehículo 20 minutos en cada visita, protegemos la vida de la batería y verificamos la presión de las llantas. No llegarás cansado de viaje a buscar cables de inicio ni grúas.
-            </p>
-          </div>
-        </article>
+          </article>
 
-        <!-- Card 3: Solución de Imprevistos (Span 5) -->
-        <article class="bento-card col-span-1 md:col-span-5 bento-card-light flex flex-col justify-between group">
-          <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
-            <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Solución de Imprevistos" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80"/>
-            <div class="bento-hud-overlay">
-              <span class="hud-badge">🛠️ CERO SORPRESAS</span>
-            </div>
-          </div>
-          <div class="p-6">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">ATENCIÓN A IMPREVISTOS</div>
-            <h3 class="text-xl font-extrabold text-white mb-2">Si algo falla, te avisamos y lo solucionamos contigo</h3>
-            <p class="text-slate-200 text-sm leading-relaxed">
-              ¿Una teja rota por lluvia o un empaque que empezó a gotear? Te enviamos foto inmediata y cotización con técnicos de confianza. Nada se arregla sin tu visto bueno ni sobrecostos sorpresivos.
-            </p>
-          </div>
-        </article>
-
-        <!-- Card 4: Welcome & Regreso Soñado (Span 7) -->
-        <article class="bento-card col-span-1 md:col-span-7 bento-card-light flex flex-col justify-between group">
-          <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
-            <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Llegada y Bienvenida" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80"/>
-            <div class="bento-hud-overlay">
-              <span class="hud-badge">✨ RETORNO CÓMODO</span>
-              <div class="hud-telemetry-tag">
-                <span class="material-symbols-outlined text-amber-400">verified</span>
-                <span>Alistamiento Previo a tu Llegada</span>
+          <!-- Card 2: Care Vehicular -->
+          <article class="bento-card col-span-1 md:col-span-5 bento-card-light flex flex-col justify-between group">
+            <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
+              <picture>
+                <source srcset="img/camioneta-lujo.webp" type="image/webp">
+                <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Cuidado Vehicular en Garaje" width="800" height="500" loading="lazy" decoding="async" src="img/camioneta-lujo.jpg"/>
+              </picture>
+              <div class="bento-hud-overlay">
+                <span class="hud-badge">🚗 VEHÍCULO EN GARAJE</span>
               </div>
             </div>
-          </div>
-          <div class="p-6">
-            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">REGRESO SOÑADO</div>
-            <h3 class="text-2xl font-extrabold text-white mb-2">Llega de tu viaje a descansar, no a limpiar</h3>
-            <p class="text-slate-200 text-sm leading-relaxed">
-              Coordinamos la ventilación y el aseo general con personal de confianza antes de tu regreso. Abre la puerta de tu hogar y encuéntralo impecable, fresco y listo para que tú y tu familia disfruten sin agotamiento.
-            </p>
-          </div>
-        </article>
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white mb-2">Cuidado de tu vehículo</h3>
+              <p class="text-slate-200 text-sm leading-relaxed">
+                Encendemos tu carro 20 minutos y cuidamos la batería para que esté listo cuando vuelvas, sin cables ni sorpresas.
+              </p>
+            </div>
+          </article>
 
-      </div>
-    </section>
+          <!-- Card 3: Solución de Imprevistos -->
+          <article class="bento-card col-span-1 md:col-span-5 bento-card-light flex flex-col justify-between group">
+            <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
+              <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Solución de Imprevistos" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80"/>
+              <div class="bento-hud-overlay">
+                <span class="hud-badge">🛠️ SIN SORPRESAS</span>
+              </div>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white mb-2">Atención de imprevistos</h3>
+              <p class="text-slate-200 text-sm leading-relaxed">
+                Si algo gotea o se daña, te avisamos de inmediato con foto y lo arreglamos solo con tu autorización y presupuesto claro.
+              </p>
+            </div>
+          </article>
+
+          <!-- Card 4: Regreso Cómodo -->
+          <article class="bento-card col-span-1 md:col-span-7 bento-card-light flex flex-col justify-between group">
+            <div class="bento-card-header relative h-56 overflow-hidden rounded-t-2xl">
+              <img class="bento-card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Llegada y Bienvenida" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80"/>
+              <div class="bento-hud-overlay">
+                <span class="hud-badge">✨ RETORNO CÓMODO</span>
+              </div>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white mb-2">Casa lista para tu regreso</h3>
+              <p class="text-slate-200 text-sm leading-relaxed">
+                Coordinamos aseo y ventilación previa para que llegues de tu viaje directo a descansar, no a limpiar.
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </section>
 
     <!-- CALCULADORA DE PLANES INTEGRADA -->
     <section class="section max-w-7xl mx-auto px-4 sm:px-6 my-12" id="calculadora">
