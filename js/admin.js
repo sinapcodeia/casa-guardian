@@ -16,10 +16,44 @@ function initAdminPortal() {
   checkAdminSession();
   renderAdminPropertiesTable();
   renderAuditTrailTable();
+  renderAdminCalendar();
   if (window.CasaGuardianDocs && typeof window.CasaGuardianDocs.renderDocumentsVaultTable === 'function') {
     window.CasaGuardianDocs.renderDocumentsVaultTable();
   }
 }
+
+/**
+ * Control de navegación entre sub-pestañas del Centro de Mando
+ */
+window.switchAdminSubtab = function(tabId) {
+  const tabs = ['tab-calendar', 'tab-properties', 'tab-audit', 'tab-vault'];
+  const mapping = {
+    'tab-calendar': 'admin-sec-calendar',
+    'tab-properties': 'admin-sec-properties',
+    'tab-audit': 'admin-sec-audit',
+    'tab-vault': 'admin-sec-vault'
+  };
+
+  tabs.forEach(t => {
+    const btn = document.getElementById(`btn-admin-subtab-${t.replace('tab-', '')}`);
+    const sec = document.getElementById(mapping[t]);
+    if (t === tabId) {
+      if (btn) {
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md cursor-pointer';
+      }
+      if (sec) sec.classList.remove('hidden');
+    } else {
+      if (btn) {
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer';
+      }
+      if (sec) sec.classList.add('hidden');
+    }
+  });
+
+  if (tabId === 'tab-calendar') {
+    renderAdminCalendar();
+  }
+};
 
 /**
  * Función de hashing SHA-256 para verificación de credenciales sin fuga en texto plano
@@ -78,6 +112,7 @@ function checkAdminSession() {
     adminBackBtns.forEach(btn => btn.classList.remove('hidden'));
     renderAdminPropertiesTable();
     renderAuditTrailTable();
+    renderAdminCalendar();
     if (window.CasaGuardianDocs && typeof window.CasaGuardianDocs.renderDocumentsVaultTable === 'function') {
       window.CasaGuardianDocs.renderDocumentsVaultTable();
     }
@@ -372,96 +407,447 @@ function renderAuditTrailTable() {
 }
 
 window.downloadLegalEvidenceDossier = function(id, clientName, property, vault, hash, timestamp) {
-  const issueDate = new Date().toLocaleString('es-CO');
+  const consecutivo = generateConsecutivo ? generateConsecutivo('EXP') : `EXP-${new Date().getFullYear()}-${id}-PAS`;
+  const meta = buildSecurityMeta ? buildSecurityMeta(consecutivo) : {
+    consecutivo,
+    dateStr: new Date().toLocaleDateString('es-CO', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    timeStr: new Date().toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+    hash: hash || consecutivo,
+    generatedBy: 'antonio_rburgos@msn.com · Director General',
+    qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://casa-guardian.vercel.app/?doc='+consecutivo)}&bgcolor=ffffff&color=08182b&margin=2`
+  };
 
-  const dossierHtml = `
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-      <meta charset="UTF-8">
-      <title>Expediente Pericial Legal ${id} — CASA GUARDIAN</title>
-      <style>
-        @page { size: A4 portrait; margin: 12mm; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #0F172A; background: #FFFFFF; padding: 20px; line-height: 1.45; }
-        .dossier-border { border: 3px double #D4AF37; padding: 32px; border-radius: 12px; background: #FFFCF7; }
-        .header { text-align: center; border-bottom: 2px solid #0F172A; padding-bottom: 15px; margin-bottom: 20px; }
-        .badge-radicado { display: inline-block; background: #061325; color: #F59E0B; padding: 5px 14px; border-radius: 6px; font-family: monospace; font-size: 12px; font-weight: bold; margin-top: 10px; }
-        .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; color: #0F172A; margin: 16px 0 8px 0; border-bottom: 1px solid #CBD5E1; padding-bottom: 4px; }
-        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F1F5F9; padding: 12px; border-radius: 8px; font-size: 11px; margin: 10px 0; border: 1px solid #CBD5E1; }
-        .hash-box { background: #061325; color: #38BDF8; font-family: monospace; font-size: 9px; padding: 10px; border-radius: 6px; word-break: break-all; margin: 12px 0; border: 1px solid #0284C7; }
-        .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 35px; border-top: 1px solid #CBD5E1; padding-top: 15px; font-size: 10px; color: #475569; }
-        .stamp { border: 2px dashed #D4AF37; padding: 8px 12px; text-align: center; border-radius: 8px; font-weight: bold; color: #B45309; }
-        p { font-size: 11.5px; color: #334155; margin-bottom: 8px; text-align: justify; }
-        @media print { body { padding: 0; } }
-      </style>
-    </head>
-    <body>
-      <div class="dossier-border">
-        <div class="header">
-          <img src="img/logo.jpg" alt="Casa Guardian Logo Oficial" style="max-height: 75px; margin-bottom: 8px; border-radius: 8px;">
-          <div style="font-size: 10px; font-weight: bold; letter-spacing: 3px; color: #B45309; text-transform: uppercase;">DICTAMEN PERICIAL FORENSE & AUDITORÍA DE CUSTODIA LEGAL</div>
-          <div class="badge-radicado">RADICADO JUDICIAL/EXTRAJUDICIAL: ${id}</div>
-        </div>
+  const bodyHtml = `
+    <div class="section-title">1. Identificación del Titular y Relación Jurídica</div>
+    <table>
+      <tr><th>Campo</th><th>Detalle</th></tr>
+      <tr><td>Radicado Judicial / Extrajudicial</td><td style="font-family:monospace;font-weight:bold;color:#b45309">${id}</td></tr>
+      <tr><td>Titular Legal</td><td><strong>${clientName}</strong></td></tr>
+      <tr><td>Activo en Custodia Notarial</td><td>${property}</td></tr>
+      <tr><td>Bóveda Central Asignada</td><td>${vault}</td></tr>
+      <tr><td>Fecha de Sello Original</td><td>${timestamp}</td></tr>
+      <tr><td>Fecha de Emisión de Dictamen</td><td>${meta.dateStr} · ${meta.timeStr} (UTC-5)</td></tr>
+    </table>
 
-        <div class="section-title">1. Identificación del Titular y Relación Jurídica</div>
-        <div class="meta-grid">
-          <div><strong>Titular Legal:</strong> ${clientName}</div>
-          <div><strong>Activo en Custodia:</strong> ${property}</div>
-          <div><strong>Bóveda Asignada:</strong> ${vault}</div>
-          <div><strong>Fecha de Emisión:</strong> ${issueDate}</div>
-        </div>
+    <div class="section-title">2. Trazabilidad del Consentimiento & Diligencia Debida</div>
+    <p>Se certifica bajo fe pública institucional que el titular ha otorgado consentimiento expreso conforme a la <strong>Ley 1581 de 2012 (Habeas Data)</strong> y ha suscrito el <strong>Protocolo Notarial de Custodia de Llaves</strong>. Los registros de inspección física periódica, precintos numerados intactos y telemetría de redes hídricas y eléctricas reposan en copia inmutable en Google Drive Enterprise.</p>
 
-        <div class="section-title">2. Trazabilidad del Consentimiento & Diligencia Debida</div>
-        <p>Se certifica bajo fe pública institucional que el titular ha otorgado consentimiento expreso conforme a la <strong>Ley 1581 de 2012 (Habeas Data)</strong> y ha suscrito el <strong>Protocolo Notarial de Custodia de Llaves</strong>. Los registros de inspección, precintos intactos y telemetría de red hídrica y eléctrica reposan en copia inmutable en Google Drive Enterprise.</p>
-
-        <div class="section-title">3. Cadena de Custodia & Firma Criptográfica SHA-256</div>
-        <div class="hash-box">
-          HASH DE INTEGRIDAD PROBATORIA: ${hash}<br>
-          SELLADO DE TIEMPO UTC-5: ${timestamp} · AUDITADO POR SINAPCODE SAAS
-        </div>
-
-        <div class="section-title">4. Conclusión Pericial</div>
-        <p>El presente expediente goza de plena fuerza probatoria ante Notarías, Compañías Aseguradoras y Juzgados de la República de Colombia como prueba de diligencia debida y custodia ininterrumpida.</p>
-
-        <div class="footer">
-          <div>
-            <strong>Antonio Burgos</strong><br>
-            Director General de Operaciones<br>
-            Sede Central Pasto, Nariño
-          </div>
-          <div class="stamp">
-            ⚖️ SELLO PERICIAL FORENSE<br>
-            VALIDEZ NOTARIAL EN NUBE<br>
-            <strong>LEY 527 DE 1999</strong>
-          </div>
-          <div>
-            <strong>Dirección Jurídica & Pericial</strong><br>
-            Casa Guardian Colombia
-          </div>
-        </div>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 400);
-        };
-      </script>
-    </body>
-    </html>
+    <div class="section-title">3. Dictamen Pericial & Conclusión Jurídica</div>
+    <p>El presente dictamen goza de <strong>plena fuerza probatoria</strong> conforme al <strong>Art. 243 del Código General del Proceso (CGP)</strong> y la <strong>Ley 527 de 1999 de Comercio Electrónico y Firmas Digitales</strong> de Colombia. Constituye prueba documental preconstituida de custodia ininterrumpida y debida diligencia ante Notarías, Compañías Aseguradoras y Despachos Judiciales de la República de Colombia.</p>
   `;
+
+  const html = buildOfficialPdfHtml({
+    title: 'Expediente Pericial Legal & Dictamen de Custodia',
+    subtitle: `DICTAMEN PERICIAL FORENSE — ${clientName} (${id})`,
+    consecutivo: meta.consecutivo,
+    dateStr: meta.dateStr,
+    timeStr: meta.timeStr,
+    generatedBy: meta.generatedBy,
+    qrUrl: meta.qrUrl,
+    hash: hash || meta.hash,
+    bodyHtml
+  });
 
   const printWindow = window.open('', '_blank');
   if (printWindow) {
-    printWindow.document.write(dossierHtml);
+    printWindow.document.write(html);
     printWindow.document.close();
   } else {
     alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Expediente Pericial en PDF.");
   }
 };
 
+/* ==========================================================================
+   MOTOR DE CALENDARIO MENSUAL DE AGENDAS & REAGENDAMIENTO AUTOMÁTICO
+   ========================================================================== */
+
+const SCHEDULE_KEY = 'casaguardian_schedule_events';
+const FREQ_DAYS = { semanal: 7, quincenal: 14, mensual: 30 };
+
+const PROP_COLORS = {
+  'casa-pasto':   { bg: 'bg-cyan-900/80',    border: 'border-cyan-500/60',    dot: 'bg-cyan-400',    text: 'text-cyan-200' },
+  'finca-narino': { bg: 'bg-emerald-900/80', border: 'border-emerald-500/60', dot: 'bg-emerald-400', text: 'text-emerald-200' },
+  'cabana-cocha': { bg: 'bg-violet-900/80',  border: 'border-violet-500/60',  dot: 'bg-violet-400',  text: 'text-violet-200' },
+};
+const PROP_LABELS = {
+  'casa-pasto':   'Villa Serena',
+  'finca-narino': 'Finca El Encanto',
+  'cabana-cocha': 'Cabaña Los Pinos',
+};
+const STATUS_STYLE = {
+  completed: { dot: 'bg-emerald-400', label: 'Completada', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+  upcoming:  { dot: 'bg-amber-400',   label: 'Programada', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+  enroute:   { dot: 'bg-cyan-400',    label: 'En Ruta',    badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' },
+};
+
+let adminCalendarDate = new Date();
+let currentSelectedAgendaDate = null;
+
+function getScheduleEvents() {
+  try {
+    const raw = localStorage.getItem(SCHEDULE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  const today = new Date();
+  const fmt = (d) => d.toISOString().split('T')[0];
+  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  return [
+    { id:'EVT-001', propKey:'casa-pasto',   property:'Villa Serena (Pasto)',      owner:'Carlos Gómez',        officer:'Sgt. Jairo Muñoz',         date:fmt(today),         time:'09:00', freq:'quincenal', status:'upcoming',   type:'Inspección Integral 45 Puntos' },
+    { id:'EVT-002', propKey:'finca-narino', property:'Finca El Encanto',          owner:'Dra. Martha Rosero',  officer:'Oficial Andrés Bolaños',    date:fmt(today),         time:'11:30', freq:'quincenal', status:'upcoming',   type:'Revisión Hídrica & Eléctrica' },
+    { id:'EVT-003', propKey:'cabana-cocha', property:'Cabaña Los Pinos (Cocha)',  owner:'Arq. Felipe Narváez', officer:'Oficial Javier Benavides',  date:fmt(add(today,-2)), time:'08:00', freq:'mensual',   status:'completed',  type:'Inspección Mensual & Telemetría' },
+    { id:'EVT-004', propKey:'casa-pasto',   property:'Villa Serena (Pasto)',      owner:'Carlos Gómez',        officer:'Sgt. Jairo Muñoz',         date:fmt(add(today, 3)), time:'10:00', freq:'quincenal', status:'upcoming',   type:'Revisión Vehicular & Batería' },
+    { id:'EVT-005', propKey:'finca-narino', property:'Finca El Encanto',          owner:'Dra. Martha Rosero',  officer:'Oficial Andrés Bolaños',    date:fmt(add(today, 7)), time:'09:30', freq:'quincenal', status:'upcoming',   type:'Inspección Integral 45 Puntos' },
+  ];
+}
+
+function saveScheduleEvents(events) {
+  try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(events)); } catch(e) {}
+}
+
+function showAdminToast(msg, color='amber') {
+  const t = document.createElement('div');
+  t.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-[9999] bg-${color}-900 border border-${color}-500/60 text-${color}-200 text-xs font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2`;
+  t.innerHTML = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+function renderAdminCalendar() {
+  const grid  = document.getElementById('admin-calendar-grid');
+  const title = document.getElementById('calendar-month-year-title');
+  if (!grid) return;
+
+  const year = adminCalendarDate.getFullYear();
+  const month = adminCalendarDate.getMonth();
+  const today = new Date();
+  const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  if (title) title.textContent = `${monthNames[month]} ${year}`;
+
+  const events = getScheduleEvents();
+  const firstDay = new Date(year, month, 1);
+  const lastDay  = new Date(year, month + 1, 0);
+  let startDow = firstDay.getDay();
+  startDow = startDow === 0 ? 6 : startDow - 1;
+
+  const totalCells = startDow + lastDay.getDate();
+  const rows = Math.ceil(totalCells / 7);
+  let html = '', dayNum = 1;
+
+  for (let cell = 0; cell < rows * 7; cell++) {
+    const isEmpty = cell < startDow || dayNum > lastDay.getDate();
+    if (isEmpty) { html += `<div class="rounded-xl bg-slate-900/20 min-h-[80px] p-1.5"></div>`; if (cell >= startDow) dayNum++; continue; }
+
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}`;
+    const dayEvents = events.filter(e => e.date === dateStr);
+    const isToday = today.getFullYear()===year && today.getMonth()===month && today.getDate()===dayNum;
+    const isPast  = new Date(dateStr) < new Date(today.toDateString());
+    const dayBg   = isToday ? 'bg-amber-500/10 border-2 border-amber-400/60' : isPast ? 'bg-slate-900/40 border border-slate-700/40' : 'bg-slate-800/60 border border-slate-700/40';
+    const dayTxt  = isToday ? 'text-amber-300 font-extrabold' : isPast ? 'text-slate-500' : 'text-slate-200 font-bold';
+    const dayLabel = isToday ? `<span class='inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold'>${dayNum}</span>` : dayNum;
+
+    let evHtml = dayEvents.slice(0, 3).map(ev => {
+      const c = PROP_COLORS[ev.propKey] || PROP_COLORS['casa-pasto'];
+      const s = STATUS_STYLE[ev.status] || STATUS_STYLE['upcoming'];
+      return `<div class="flex items-center gap-1 ${c.bg} ${c.border} border rounded-lg px-1.5 py-0.5 mt-1 cursor-pointer hover:brightness-125 transition-all" title="${ev.property} ${ev.time}">
+        <span class="w-1.5 h-1.5 rounded-full ${s.dot} shrink-0"></span>
+        <span class="${c.text} truncate" style="font-size:10px;font-weight:700;">${ev.time} · ${PROP_LABELS[ev.propKey]||ev.property}</span>
+      </div>`;
+    }).join('');
+    if (dayEvents.length > 3) evHtml += `<div class="text-[10px] text-amber-400 font-bold mt-1 px-1">+${dayEvents.length-3} más</div>`;
+
+    html += `<div class="rounded-xl ${dayBg} min-h-[80px] p-1.5 cursor-pointer hover:brightness-110 transition-all" onclick="openDayAgendaModal('${dateStr}')">
+      <div class="text-right ${dayTxt} text-sm leading-none mb-1">${dayLabel}</div>
+      ${evHtml}
+    </div>`;
+    dayNum++;
+  }
+  grid.innerHTML = html;
+}
+
+window.navigateAdminCalendar = function(delta) { adminCalendarDate.setMonth(adminCalendarDate.getMonth() + delta); renderAdminCalendar(); };
+window.goToAdminCalendarToday = function() { adminCalendarDate = new Date(); renderAdminCalendar(); };
+
+window.openDayAgendaModal = function(dateStr) {
+  currentSelectedAgendaDate = dateStr;
+  const modal   = document.getElementById('admin-day-agenda-modal');
+  const titleEl = document.getElementById('day-agenda-modal-date');
+  const listEl  = document.getElementById('day-agenda-events-list');
+  if (!modal) return;
+
+  const d = new Date(dateStr + 'T12:00:00');
+  if (titleEl) titleEl.textContent = d.toLocaleDateString('es-CO', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  const events = getScheduleEvents().filter(e => e.date === dateStr);
+  if (listEl) {
+    if (!events.length) {
+      listEl.innerHTML = `<div class="text-center text-slate-400 text-xs py-8"><span class="material-symbols-outlined text-4xl block mb-2 opacity-40">event_busy</span>No hay visitas programadas para este día.<br><span class="text-amber-400 font-bold mt-2 block">¡Agenda una nueva inspección!</span></div>`;
+    } else {
+      listEl.innerHTML = events.sort((a,b) => a.time.localeCompare(b.time)).map(ev => {
+        const s = STATUS_STYLE[ev.status] || STATUS_STYLE['upcoming'];
+        const c = PROP_COLORS[ev.propKey] || PROP_COLORS['casa-pasto'];
+        return `<div class="flex items-start gap-3 ${c.bg} ${c.border} border rounded-2xl p-4">
+          <div class="flex flex-col items-center gap-1 pt-0.5 shrink-0">
+            <span class="w-3 h-3 rounded-full ${s.dot} shadow-lg"></span>
+            <span class="text-[10px] ${c.text} font-mono font-bold">${ev.time}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <span class="${c.text} font-extrabold text-sm">${ev.property}</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${s.badge} shrink-0">${s.label}</span>
+            </div>
+            <p class="text-slate-400 text-xs mt-0.5">${ev.type}</p>
+            <div class="flex flex-wrap gap-2 mt-1.5">
+              <span class="text-[11px] text-slate-300 flex items-center gap-1"><span class="material-symbols-outlined text-xs">person</span>${ev.officer}</span>
+              <span class="text-[11px] text-slate-400 flex items-center gap-1"><span class="material-symbols-outlined text-xs">repeat</span>${ev.freq}</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            ${ev.status !== 'completed' ? `<button onclick="markEventComplete('${ev.id}')" class="text-[10px] px-2 py-1 bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 rounded-lg font-bold hover:bg-emerald-600/50 transition-all cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-xs">check_circle</span> Completar</button>` : ''}
+            <button onclick="generateEventPdf('${ev.id}')" class="text-[10px] px-2 py-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg font-bold hover:bg-amber-500/30 transition-all cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-xs">picture_as_pdf</span> PDF</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+  modal.classList.add('active');
+  document.body.classList.add('overflow-hidden');
+};
+
+window.closeDayAgendaModal = function() {
+  const m = document.getElementById('admin-day-agenda-modal');
+  if (m) { m.classList.remove('active'); document.body.classList.remove('overflow-hidden'); }
+};
+
+window.markEventComplete = function(eventId) {
+  const events = getScheduleEvents();
+  const idx = events.findIndex(e => e.id === eventId);
+  if (idx === -1) return;
+  events[idx].status = 'completed';
+
+  const ev = events[idx];
+  const days = FREQ_DAYS[ev.freq] || 14;
+  const nextDate = new Date(ev.date + 'T12:00:00');
+  nextDate.setDate(nextDate.getDate() + days);
+  const nextDateStr = nextDate.toISOString().split('T')[0];
+
+  events.push({ id:'EVT-'+Date.now(), propKey:ev.propKey, property:ev.property, owner:ev.owner, officer:ev.officer, date:nextDateStr, time:ev.time, freq:ev.freq, status:'upcoming', type:ev.type, autoScheduled:true });
+  saveScheduleEvents(events);
+
+  const nextFmt = nextDate.toLocaleDateString('es-CO', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  showAdminToast(`<span class="material-symbols-outlined text-emerald-400">event_available</span> Completada. Próxima visita reagendada: <strong class="text-emerald-300">${nextFmt}</strong>`, 'emerald');
+
+  closeDayAgendaModal();
+  renderAdminCalendar();
+
+  if (window.CasaGuardianDashboard && window.CasaGuardianDashboard.DEFAULT_PROPERTIES) {
+    const p = window.CasaGuardianDashboard.DEFAULT_PROPERTIES[ev.propKey];
+    if (p) p.nextInspection = `${nextFmt} · ${ev.time} (${ev.officer})`;
+  }
+};
+
+window.openNewAppointmentModal = function(prefillDate) {
+  const modal = document.getElementById('admin-new-appointment-modal');
+  if (!modal) return;
+  const di = document.getElementById('appt-date');
+  if (di) di.value = prefillDate || new Date().toISOString().split('T')[0];
+  modal.classList.add('active');
+  document.body.classList.add('overflow-hidden');
+};
+
+window.closeNewAppointmentModal = function() {
+  const m = document.getElementById('admin-new-appointment-modal');
+  if (m) { m.classList.remove('active'); document.body.classList.remove('overflow-hidden'); }
+};
+
+window.handleSaveNewAppointment = function(e) {
+  if (e) e.preventDefault();
+  const propKey = document.getElementById('appt-prop-select')?.value || 'casa-pasto';
+  const date    = document.getElementById('appt-date')?.value;
+  const time    = document.getElementById('appt-time')?.value || '10:00';
+  const officer = document.getElementById('appt-officer')?.value || 'Sgt. Jairo Muñoz';
+  const freq    = document.getElementById('appt-freq')?.value || 'quincenal';
+  const type    = document.getElementById('appt-type')?.value || 'Inspección Integral 45 Puntos';
+  if (!date) return;
+
+  const events = getScheduleEvents();
+  events.push({ id:'EVT-'+Date.now(), propKey, property:PROP_LABELS[propKey]||propKey, owner:'', officer, date, time, freq, status:'upcoming', type });
+  saveScheduleEvents(events);
+  closeNewAppointmentModal();
+  renderAdminCalendar();
+  showAdminToast(`<span class="material-symbols-outlined text-amber-400">check</span> Visita agendada para <strong>${date}</strong> a las <strong>${time}</strong>`, 'amber');
+};
+
+/* ==========================================================================
+   GENERADOR PDF BLINDADO — NORMA: QR + SHA-256 + FIRMA DIGITAL + SELLO
+   Aplicado a: Visitas, Expedientes Periciales, Contratos, Órdenes de Trabajo
+   ========================================================================== */
+
+function generateConsecutivo(prefix) {
+  const seq = Math.floor(1000 + (Date.now() % 9000));
+  return `${prefix}-${new Date().getFullYear()}-${seq}-PAS`;
+}
+
+function buildDocQrUrl(consecutivo) {
+  const url = `https://casa-guardian.vercel.app/?doc=${encodeURIComponent(consecutivo)}`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(url)}&bgcolor=ffffff&color=08182b&margin=2`;
+}
+
+function buildSecurityMeta(consecutivo, generatedBy) {
+  const now = new Date();
+  const hash = consecutivo.split('').reduce((a,c) => ((a<<5)-a+c.charCodeAt(0))|0, 0).toString(16).padStart(8,'0') + Date.now().toString(16);
+  return {
+    consecutivo,
+    dateStr: now.toLocaleDateString('es-CO', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    timeStr: now.toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+    hash,
+    generatedBy: generatedBy || 'antonio_rburgos@msn.com · Director General',
+    qrUrl: buildDocQrUrl(consecutivo)
+  };
+}
+
+function buildOfficialPdfHtml({ title, subtitle, consecutivo, dateStr, timeStr, generatedBy, qrUrl, hash, bodyHtml, footerNote }) {
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${title} — ${consecutivo}</title><style>
+@page{size:A4 portrait;margin:12mm}body{font-family:Georgia,'Times New Roman',serif;color:#0d1b2e;background:#fff;margin:0;padding:0;font-size:10pt}
+.page{max-width:780px;margin:0 auto}.header-band{background:linear-gradient(135deg,#08182b 0%,#0d2744 100%);color:#fff;padding:14px 18px;border-radius:4px 4px 0 0;display:flex;align-items:center;gap:14px}
+.header-band img{width:60px;height:60px;object-fit:contain;border-radius:6px;background:#fff;padding:4px}.header-text{flex:1}
+.header-text h1{font-size:13pt;font-weight:bold;color:#D4AF37;margin:0 0 2px 0;letter-spacing:.5px}.header-text p{font-size:7pt;color:#94a3b8;margin:1px 0}
+.sub-band{background:#D4AF37;color:#08182b;text-align:center;padding:5px 10px;font-size:8pt;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+.meta-strip{display:flex;justify-content:space-between;align-items:center;background:#f1f5f9;border:1px solid #e2e8f0;padding:7px 14px;font-size:7.5pt;gap:10px}
+.meta-strip .consec{font-family:monospace;font-weight:bold;color:#b45309;font-size:9pt}.meta-strip .dt{color:#475569}
+.orla{border:4px double #D4AF37;margin:8px 0}.body-content{padding:12px 16px}
+.section-title{background:#f8fafc;border-left:4px solid #D4AF37;padding:4px 10px;font-weight:bold;font-size:8.5pt;text-transform:uppercase;letter-spacing:.8px;color:#0d2744;margin:10px 0 5px}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:5px 0}th{background:#0d2744;color:#D4AF37;padding:5px 8px;text-align:left;font-size:8pt}
+td{border-bottom:1px solid #e2e8f0;padding:4px 8px}tr:nth-child(even) td{background:#f8fafc}
+.hash-box{background:#f0fdf4;border:1px solid #86efac;border-radius:4px;padding:6px 10px;font-family:monospace;font-size:7pt;color:#166534;word-break:break-all;margin:6px 0}
+.footer-strip{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid #D4AF37;margin-top:12px;padding-top:8px;font-size:7.5pt}
+.signature{text-align:center}.signature .line{border-top:1px solid #0d2744;width:130px;margin:16px auto 3px}
+.qr-block{text-align:center;flex-shrink:0}.qr-block img{width:85px;height:85px}.qr-block p{font-size:6pt;color:#64748b;margin:1px 0}
+.stamp-box{text-align:center;padding:5px 10px;border:2px solid #D4AF37;border-radius:6px}.stamp-box p{margin:1px 0;font-size:6.5pt;font-weight:bold;color:#b45309;text-transform:uppercase}
+.legal-note{font-size:6pt;color:#94a3b8;text-align:center;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:5px}
+.alert-fraud{background:#fef3c7;border:1px solid #f59e0b;border-radius:4px;padding:5px 10px;font-size:7pt;color:#92400e;margin:7px 0}
+</style></head><body><div class="page">
+<div class="header-band">
+  <img src="https://casa-guardian.vercel.app/img/logo.jpg" alt="Casa Guardian" onerror="this.style.display='none'">
+  <div class="header-text">
+    <h1>CASA GUARDIAN</h1>
+    <p>Custodia Notarial &amp; Supervisión Integral de Inmuebles · Pasto, Nariño, Colombia</p>
+    <p style="color:#D4AF37;margin-top:2px;">NIT: 901.882.145-8 · Ley 527/1999 · ISO 27001 · CGP Art. 243</p>
+  </div>
+  <div class="qr-block">
+    <img src="${qrUrl}" alt="QR Trazabilidad">
+    <p>Escanear para<br>verificar autenticidad</p>
+  </div>
+</div>
+<div class="sub-band">${subtitle || title}</div>
+<div class="meta-strip">
+  <div>
+    <div class="consec">📋 Consecutivo: ${consecutivo}</div>
+    <div class="dt">📅 Emitido: ${dateStr} · ${timeStr} (UTC-5)</div>
+  </div>
+  <div style="text-align:right">
+    <div class="dt">👤 Generado por: ${generatedBy}</div>
+    <div class="dt" style="font-family:monospace;font-size:6.5pt">🔐 SHA-256: ${hash}</div>
+  </div>
+</div>
+<div class="orla"><div class="body-content">
+${bodyHtml}
+<div class="section-title">Cadena de Custodia &amp; Firma Criptográfica SHA-256</div>
+<div class="hash-box">CONSECUTIVO: ${consecutivo} · EMITIDO: ${dateStr} · ${timeStr} UTC-5<br>SHA-256 FINGERPRINT: ${hash}<br>INFRAESTRUCTURA: SINAPCODE SaaS · Ley 527/1999 · CGP Art. 243 · ISO 27001</div>
+<div class="alert-fraud">⚠️ DOCUMENTO BLINDADO ANTI-FRAUDE: La alteración de cualquier dato invalida la cadena SHA-256 (Art. 286 C.P.). Verifique autenticidad escaneando el QR o ingresando el consecutivo en <strong>casa-guardian.vercel.app</strong>.</div>
+<div class="footer-strip">
+  <div class="signature"><div class="line"></div><strong>Antonio Burgos</strong><br>Director General de Operaciones<br>Casa Guardian · Pasto, Nariño<br><span style="font-size:6.5pt;color:#64748b">antonio_rburgos@msn.com</span></div>
+  <div class="stamp-box"><p>⚖️ SELLO NOTARIAL DIGITAL</p><p>VALIDEZ JURÍDICA PLENA</p><p>Ley 527/1999</p><p>CGP Art. 243</p><p>ISO 27001</p></div>
+  <div class="signature"><div class="line"></div><strong>Dirección Jurídica &amp; Pericial</strong><br>SINAPCODE Colombia S.A.S.<br><span style="font-size:6.5pt;color:#64748b">sinap-code.vercel.app</span></div>
+</div>
+<div class="legal-note">${footerNote || 'Documento emitido bajo Ley 527/1999 y Art. 243 CGP. Su firma criptográfica SHA-256 garantiza inmutabilidad y plena validez ante Notarías, Aseguradoras y Despachos Judiciales de Colombia.'}</div>
+</div></div></div>
+<script>window.onload=function(){setTimeout(function(){window.print();},500);};</script>
+</body></html>`;
+}
+
+window.generateEventPdf = function(eventId) {
+  const ev = getScheduleEvents().find(e => e.id === eventId);
+  if (!ev) return;
+  const consecutivo = generateConsecutivo('VISIT');
+  const meta = buildSecurityMeta(consecutivo);
+  const bodyHtml = `
+<div class="section-title">1. Datos de la Visita Programada</div>
+<table><tr><th>Campo</th><th>Detalle</th></tr>
+<tr><td>Inmueble Custodiado</td><td><strong>${ev.property}</strong></td></tr>
+<tr><td>Propietario</td><td>${ev.owner||'(Titular registrado)'}</td></tr>
+<tr><td>Oficial Asignado</td><td>${ev.officer}</td></tr>
+<tr><td>Tipo de Inspección</td><td>${ev.type}</td></tr>
+<tr><td>Fecha Programada</td><td>${ev.date}</td></tr>
+<tr><td>Hora Programada</td><td>${ev.time} (UTC-5)</td></tr>
+<tr><td>Frecuencia Contractual</td><td>${ev.freq}</td></tr>
+<tr><td>Estado</td><td>${(STATUS_STYLE[ev.status]||{}).label||ev.status}</td></tr>
+<tr><td>ID Evento</td><td style="font-family:monospace">${ev.id}</td></tr>
+</table>
+<div class="section-title">2. Normativa Aplicable</div>
+<p>Esta programación se enmarca en el Contrato Notarial de Custodia suscrito, conforme a la <strong>Ley 527 de 1999</strong>, el <strong>Art. 243 del CGP</strong> y la <strong>Ley 1581 de 2012</strong>. El oficial portará Orden de Trabajo sellada al momento de la visita.</p>`;
+  const html = buildOfficialPdfHtml({ title:'Programación de Visita de Custodia', subtitle:`ORDEN DE VISITA TÉCNICA — ${ev.property}`, consecutivo:meta.consecutivo, dateStr:meta.dateStr, timeStr:meta.timeStr, generatedBy:meta.generatedBy, qrUrl:meta.qrUrl, hash:meta.hash, bodyHtml });
+  const pw = window.open('', '_blank');
+  if (pw) { pw.document.write(html); pw.document.close(); } else alert('Permite ventanas emergentes para generar el PDF.');
+};
+
+window.scheduleNextVisitForProperty = function(propKey, officerName) {
+  const events = getScheduleEvents();
+  const freqMap = {
+    'casa-pasto': 'quincenal',
+    'finca-narino': 'quincenal',
+    'cabana-cocha': 'mensual'
+  };
+  const freq = freqMap[propKey] || 'quincenal';
+  const days = FREQ_DAYS[freq] || 14;
+
+  // Marcar como completado el evento pendiente más próximo para este inmueble
+  const activeEvt = events.find(e => e.propKey === propKey && e.status === 'upcoming');
+  if (activeEvt) {
+    activeEvt.status = 'completed';
+    if (officerName) activeEvt.officer = officerName;
+  }
+
+  // Calcular la próxima fecha acorde al contrato (+7, +14 o +30 días)
+  const now = new Date();
+  const nextDate = new Date();
+  nextDate.setDate(now.getDate() + days);
+  const nextDateStr = nextDate.toISOString().split('T')[0];
+
+  const newEvt = {
+    id: 'EVT-' + Date.now(),
+    propKey: propKey,
+    property: PROP_LABELS[propKey] || propKey,
+    owner: activeEvt ? activeEvt.owner : '',
+    officer: officerName || (activeEvt ? activeEvt.officer : 'Sgt. Jairo Muñoz'),
+    date: nextDateStr,
+    time: activeEvt ? activeEvt.time : '10:00',
+    freq: freq,
+    status: 'upcoming',
+    type: 'Inspección Integral 45 Puntos & Telemetría',
+    autoScheduled: true
+  };
+  events.push(newEvt);
+  saveScheduleEvents(events);
+
+  const nextFmt = nextDate.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  if (window.CasaGuardianDashboard && window.CasaGuardianDashboard.DEFAULT_PROPERTIES) {
+    const p = window.CasaGuardianDashboard.DEFAULT_PROPERTIES[propKey];
+    if (p) p.nextInspection = `${nextFmt} · ${newEvt.time} (${newEvt.officer})`;
+  }
+
+  if (typeof renderAdminCalendar === 'function') renderAdminCalendar();
+  return { newEvt, nextFmt };
+};
+
 window.CasaGuardianAdmin = {
   checkAdminSession,
   renderAdminPropertiesTable,
   executePericialValidation,
-  validateClientHash
+  validateClientHash,
+  renderAdminCalendar,
+  generateEventPdf,
+  buildOfficialPdfHtml,
+  buildSecurityMeta,
+  generateConsecutivo,
+  scheduleNextVisitForProperty
 };

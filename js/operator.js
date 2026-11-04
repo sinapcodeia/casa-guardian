@@ -130,12 +130,24 @@ const CasaGuardianOperator = (function() {
       });
     }
 
+    // 3. Reagendamiento Automático de la Próxima Visita según Contrato
+    let nextVisitInfo = null;
+    if (window.scheduleNextVisitForProperty) {
+      nextVisitInfo = window.scheduleNextVisitForProperty(propKey, officerName);
+    } else if (window.CasaGuardianAdmin && typeof window.CasaGuardianAdmin.scheduleNextVisitForProperty === 'function') {
+      nextVisitInfo = window.CasaGuardianAdmin.scheduleNextVisitForProperty(propKey, officerName);
+    }
+
+    const nextScheduleText = nextVisitInfo && nextVisitInfo.nextFmt
+      ? `\n• Próxima Visita Reagendada: ${nextVisitInfo.nextFmt} (${nextVisitInfo.newEvt.time})`
+      : '';
+
     alert(`✅ INSPECCIÓN TÉCNICA REGISTRADA & SELLADA CON ÉXITO\n\n` +
           `• Inmueble: ${propKey.toUpperCase()}\n` +
           `• Oficial Responsable: ${officerName}\n` +
           `• Índice de Salud Auditado: ${scoreVal}%\n` +
           `• Fecha y Hora: ${fullTimestamp}\n` +
-          `• Hash Criptográfico SHA-256:\n  ${inspectionHash}\n\n` +
+          `• Hash Criptográfico SHA-256:\n  ${inspectionHash}${nextScheduleText}\n\n` +
           `🛡️ El informe ha sido sincronizado automáticamente en la Bodega Documental del Cliente y en el Centro de Mando.`);
 
     closeInspectionTerminal();

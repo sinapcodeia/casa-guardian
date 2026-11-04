@@ -317,95 +317,53 @@ function renderBodegaSection(data) {
 
 window.downloadClientBodegaDoc = function(docId, encodedTitle, date, propName, hash) {
   const title = decodeURIComponent(encodedTitle);
-  
-  const reportHtml = `
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-      <meta charset="UTF-8">
-      <title>${title} — CASA GUARDIAN</title>
-      <style>
-        @page { size: A4 portrait; margin: 12mm; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #0F172A; background: #FFFFFF; padding: 20px; line-height: 1.4; }
-        .notarial-border { border: 3px double #D4AF37; padding: 30px; border-radius: 12px; background: #FFFCF7; position: relative; }
-        .header { text-align: center; border-bottom: 2px solid #0F172A; padding-bottom: 15px; margin-bottom: 20px; }
-        .logo-text { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #061325; margin: 0; }
-        .gold-sub { font-size: 10px; font-weight: bold; letter-spacing: 3px; color: #B45309; text-transform: uppercase; margin-top: 4px; }
-        .doc-badge { display: inline-block; background: #061325; color: #F59E0B; padding: 4px 12px; border-radius: 6px; font-family: monospace; font-size: 11px; font-weight: bold; margin-top: 10px; }
-        .title { font-size: 16px; font-weight: 800; text-transform: uppercase; color: #0F172A; margin: 15px 0 5px 0; }
-        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F1F5F9; padding: 12px; border-radius: 8px; font-size: 11px; margin: 15px 0; border: 1px solid #CBD5E1; }
-        .content-box { font-size: 12px; color: #334155; margin: 15px 0; line-height: 1.6; text-align: justify; }
-        .hash-box { background: #061325; color: #38BDF8; font-family: monospace; font-size: 9px; padding: 10px; border-radius: 6px; word-break: break-all; margin: 15px 0; border: 1px solid #0284C7; }
-        .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 35px; border-top: 1px solid #CBD5E1; padding-top: 15px; font-size: 10px; color: #475569; }
-        .stamp { border: 2px dashed #D4AF37; padding: 8px 12px; text-align: center; border-radius: 8px; font-weight: bold; color: #B45309; }
-        @media print {
-          body { padding: 0; }
-          .no-print { display: none; }
-        }
-      </style>
-    </head>
-    <body>
-      <div class="notarial-border">
-        <div class="header">
-          <img src="img/logo.jpg" alt="Casa Guardian Logo Oficial" style="max-height: 75px; margin-bottom: 8px; border-radius: 8px;">
-          <div class="gold-sub">BÓVEDA NOTARIAL & CUSTODIA INTEGRAL DE PROPIEDADES</div>
-          <div class="doc-badge">EXPEDIENTE Nº ${docId}</div>
-          <div class="title">${title}</div>
-        </div>
+  const admin = window.CasaGuardianAdmin;
+  const consecutivo = admin && admin.generateConsecutivo ? admin.generateConsecutivo('DOC') : `DOC-2026-${docId}-PAS`;
+  const meta = admin && admin.buildSecurityMeta ? admin.buildSecurityMeta(consecutivo) : {
+    consecutivo,
+    dateStr: new Date().toLocaleDateString('es-CO', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    timeStr: new Date().toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+    hash: hash || consecutivo,
+    generatedBy: 'antonio_rburgos@msn.com · Director General',
+    qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://casa-guardian.vercel.app/?doc='+consecutivo)}&bgcolor=ffffff&color=08182b&margin=2`
+  };
 
-        <div class="meta-grid">
-          <div><strong>Inmueble Protegido:</strong> ${propName}</div>
-          <div><strong>Fecha y Hora de Emisión:</strong> ${date}</div>
-          <div><strong>Normativa Aplicable:</strong> Ley 527 de 1999 & Ley 1581 de 2012</div>
-          <div><strong>Almacenamiento:</strong> Google Drive Enterprise (Copia Inmutable)</div>
-        </div>
+  const bodyHtml = `
+    <div class="section-title">1. Identificación del Expediente Notarial</div>
+    <table>
+      <tr><th>Campo</th><th>Detalle</th></tr>
+      <tr><td>Expediente Radicado</td><td style="font-family:monospace;font-weight:bold;color:#b45309">${docId}</td></tr>
+      <tr><td>Documento Certificado</td><td><strong>${title}</strong></td></tr>
+      <tr><td>Inmueble Protegido</td><td>${propName}</td></tr>
+      <tr><td>Fecha de Emisión Original</td><td>${date}</td></tr>
+      <tr><td>Fecha de Sellado Forense</td><td>${meta.dateStr} · ${meta.timeStr} (UTC-5)</td></tr>
+      <tr><td>Normativa Aplicable</td><td>Ley 527 de 1999 · Art. 243 CGP · Ley 1581 de 2012</td></tr>
+      <tr><td>Almacenamiento Seguro</td><td>Bóveda Cifrada Google Drive Enterprise (Copia Inmutable)</td></tr>
+    </table>
 
-        <div class="content-box">
-          <p>Se hace constar bajo fe pública y protocolo de custodia técnica que el presente documento ha sido registrado, firmado y verificado en la central de operaciones de <strong>CASA GUARDIAN</strong>. Las inspecciones, actas de recepción de llaves y precintos cuentan con plena validez probatoria ante notarías, aseguradoras y estrados judiciales de la República de Colombia.</p>
-        </div>
-
-        <div>
-          <strong style="font-size: 10px; text-transform: uppercase; color: #0F172A;">Firma Criptográfica SHA-256 (Huella Digital Incorruptible):</strong>
-          <div class="hash-box">
-            SHA-256: ${hash}<br>
-            TIMESTAMP UTC-5: ${date} · PROTOCOLO NOTARIAL SINAPCODE
-          </div>
-        </div>
-
-        <div class="footer">
-          <div>
-            <strong>Antonio Burgos</strong><br>
-            Director General de Operaciones<br>
-            Sede Central Pasto, Nariño
-          </div>
-          <div class="stamp">
-            ⚖️ SELLO NOTARIAL<br>
-            VALIDEZ PERICIAL EN NUBE<br>
-            <strong>SINAPCODE SAAS</strong>
-          </div>
-          <div>
-            <strong>Oficial de Custodia Asignado</strong><br>
-            Verificación Técnica en Sitio<br>
-            Sargento (R) Jairo Muñoz
-          </div>
-        </div>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 400);
-        };
-      </script>
-    </body>
-    </html>
+    <div class="section-title">2. Certificación Institucional & Validez Probatoria</div>
+    <p>Se hace constar bajo fe pública y protocolo de custodia técnica que el presente documento ha sido registrado, firmado y verificado en la central de operaciones de <strong>CASA GUARDIAN</strong>. Las inspecciones, actas de recepción de llaves y precintos cuentan con plena validez probatoria ante notarías, aseguradoras y estrados judiciales de la República de Colombia.</p>
   `;
 
-  const printWindow = window.open('', '_blank');
-  if (printWindow) {
-    printWindow.document.write(reportHtml);
-    printWindow.document.close();
-  } else {
-    alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Documento Notarial en PDF.");
+  if (admin && admin.buildOfficialPdfHtml) {
+    const html = admin.buildOfficialPdfHtml({
+      title: 'Expediente Notarial de Bodega Documental',
+      subtitle: `EXPEDIENTE NOTARIAL — ${title}`,
+      consecutivo: meta.consecutivo,
+      dateStr: meta.dateStr,
+      timeStr: meta.timeStr,
+      generatedBy: meta.generatedBy,
+      qrUrl: meta.qrUrl,
+      hash: hash || meta.hash,
+      bodyHtml
+    });
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+    } else {
+      alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Documento Notarial en PDF.");
+    }
   }
 };
 
@@ -516,80 +474,55 @@ window.rejectRepairPrompt = function(repId, encodedTitle) {
 
 window.downloadWorkOrderDoc = function(repId, encodedTitle, cost, propName, contractor) {
   const title = decodeURIComponent(encodedTitle);
-  const now = new Date().toLocaleString('es-CO');
+  const admin = window.CasaGuardianAdmin;
+  const consecutivo = admin && admin.generateConsecutivo ? admin.generateConsecutivo('OT') : `OT-2026-${repId}-PAS`;
+  const meta = admin && admin.buildSecurityMeta ? admin.buildSecurityMeta(consecutivo) : {
+    consecutivo,
+    dateStr: new Date().toLocaleDateString('es-CO', { weekday:'long', year:'numeric', month:'long', day:'numeric' }),
+    timeStr: new Date().toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit' }),
+    hash: 'ot' + repId + Date.now().toString(16),
+    generatedBy: 'antonio_rburgos@msn.com · Director General',
+    qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://casa-guardian.vercel.app/?doc='+consecutivo)}&bgcolor=ffffff&color=08182b&margin=2`
+  };
 
-  const workOrderHtml = `
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-      <meta charset="UTF-8">
-      <title>Orden de Trabajo ${repId} — CASA GUARDIAN</title>
-      <style>
-        @page { size: A4 portrait; margin: 12mm; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #0F172A; background: #FFFFFF; padding: 20px; line-height: 1.45; }
-        .order-border { border: 3px double #D4AF37; padding: 30px; border-radius: 12px; background: #FFFCF7; }
-        .header { text-align: center; border-bottom: 2px solid #0F172A; padding-bottom: 15px; margin-bottom: 20px; }
-        .badge { display: inline-block; background: #061325; color: #10B981; padding: 4px 12px; border-radius: 6px; font-family: monospace; font-size: 11px; font-weight: bold; margin-top: 10px; }
-        .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F1F5F9; padding: 12px; border-radius: 8px; font-size: 11px; margin: 15px 0; border: 1px solid #CBD5E1; }
-        .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 35px; border-top: 1px solid #CBD5E1; padding-top: 15px; font-size: 10px; color: #475569; }
-        .stamp { border: 2px dashed #D4AF37; padding: 8px 12px; text-align: center; border-radius: 8px; font-weight: bold; color: #B45309; }
-        @media print { body { padding: 0; } }
-      </style>
-    </head>
-    <body>
-      <div class="order-border">
-        <div class="header">
-          <img src="img/logo.jpg" alt="Casa Guardian Logo" style="max-height: 75px; margin-bottom: 8px; border-radius: 8px;">
-          <div style="font-size: 10px; font-weight: bold; letter-spacing: 3px; color: #B45309; text-transform: uppercase;">ORDEN DE TRABAJO & AUTORIZACIÓN REMOTA DE MANTENIMIENTO</div>
-          <div class="badge">ORDEN DE SERVICIO Nº ${repId} · AUTORIZADA POR PROPIETARIO</div>
-          <h2 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 12px 0 0 0;">${title}</h2>
-        </div>
+  const bodyHtml = `
+    <div class="section-title">1. Identificación de la Orden de Trabajo</div>
+    <table>
+      <tr><th>Campo</th><th>Detalle</th></tr>
+      <tr><td>Código de Orden</td><td style="font-family:monospace;font-weight:bold;color:#b45309">${repId}</td></tr>
+      <tr><td>Labor Autorizada</td><td><strong>${title}</strong></td></tr>
+      <tr><td>Inmueble Beneficiario</td><td>${propName}</td></tr>
+      <tr><td>Presupuesto Aprobado</td><td><strong style="color:#0284c7">${cost}</strong> (Mano de obra + insumos)</td></tr>
+      <tr><td>Contratista Asignado</td><td>${contractor}</td></tr>
+      <tr><td>Garantía Contractual</td><td>12 Meses Certificada</td></tr>
+      <tr><td>Supervisión Técnica</td><td>Oficial de Custodia Casa Guardian</td></tr>
+    </table>
 
-        <div class="meta-grid">
-          <div><strong>Inmueble:</strong> ${propName}</div>
-          <div><strong>Fecha de Autorización:</strong> ${now}</div>
-          <div><strong>Contratista Asignado:</strong> ${contractor}</div>
-          <div><strong>Presupuesto Aprobado:</strong> ${cost}</div>
-          <div><strong>Garantía Contractual:</strong> 12 Meses Certificada</div>
-          <div><strong>Supervisión Técnica:</strong> Oficial de Custodia Casa Guardian</div>
-        </div>
-
-        <div style="font-size: 11.5px; color: #334155; margin: 15px 0; text-align: justify; line-height: 1.6;">
-          <p>La presente Orden de Trabajo constituye autorización formal y vinculante emitida digitalmente por el titular ausente para la ejecución de las labores técnicas especificadas. Las cuadrillas cuentan con póliza de responsabilidad civil extracontractual y verificación de antecedentes.</p>
-        </div>
-
-        <div class="footer">
-          <div>
-            <strong>Antonio Burgos</strong><br>
-            Director General de Operaciones<br>
-            Casa Guardian Pasto, Nariño
-          </div>
-          <div class="stamp">
-            🛡️ CONTROL PRESUPUESTAL<br>
-            AUTORIZADO 1-CLIC<br>
-            <strong>SIN SOBRECOSTOS</strong>
-          </div>
-          <div>
-            <strong>Contratista Técnico</strong><br>
-            Firma de Compromiso y Ejecución<br>
-            Garantía 100% Satisfecho
-          </div>
-        </div>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 400);
-        };
-      </script>
-    </body>
-    </html>
+    <div class="section-title">2. Declaración de Autorización & Términos Vinculantes</div>
+    <p>La presente Orden de Trabajo constituye autorización formal, irrevocable y vinculante emitida digitalmente por el titular ausente a través de su Portal Propietario para la ejecución de las labores técnicas especificadas. Todas las cuadrillas cuentan con verificación de antecedentes, afiliación ARL y póliza de responsabilidad civil extracontractual.</p>
   `;
 
-  const printWindow = window.open('', '_blank');
-  if (printWindow) {
-    printWindow.document.write(workOrderHtml);
-    printWindow.document.close();
+  if (admin && admin.buildOfficialPdfHtml) {
+    const html = admin.buildOfficialPdfHtml({
+      title: 'Orden de Trabajo & Autorización de Mantenimiento',
+      subtitle: `ORDEN DE TRABAJO TÉCNICA — ${repId}`,
+      consecutivo: meta.consecutivo,
+      dateStr: meta.dateStr,
+      timeStr: meta.timeStr,
+      generatedBy: meta.generatedBy,
+      qrUrl: meta.qrUrl,
+      hash: meta.hash,
+      bodyHtml
+    });
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+    } else {
+      alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Orden de Trabajo.");
+    }
+  }
+};
   } else {
     alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Orden de Trabajo.");
   }

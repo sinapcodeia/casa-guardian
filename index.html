@@ -1273,104 +1273,190 @@
           </div>
         </div>
 
-        <!-- TABLA DE INMUEBLES & BÓVEDA -->
-        <div class="bg-slate-800/80 rounded-3xl p-6 border border-slate-700/60 shadow-xl mb-8">
-          <div class="flex justify-between items-center mb-6">
-            <h3 class="text-lg font-extrabold text-white">Directorio de Inmuebles & Bóveda de Llaves</h3>
-            <span class="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-3 py-1 rounded-full border border-cyan-800">Cifrado SHA-256 Activo</span>
-          </div>
+        <!-- NAVEGACIÓN DE PESTAÑAS DEL CENTRO DE MANDO -->
+        <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-700/80 pb-3" id="admin-subtabs-nav">
+          <button type="button" onclick="switchAdminSubtab('tab-calendar')" id="btn-admin-subtab-calendar" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md cursor-pointer">
+            <span class="material-symbols-outlined text-sm">calendar_month</span>
+            <span>📅 Calendario & Agendas del Mes</span>
+          </button>
+          <button type="button" onclick="switchAdminSubtab('tab-properties')" id="btn-admin-subtab-properties" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">apartment</span>
+            <span>Directorio de Inmuebles</span>
+          </button>
+          <button type="button" onclick="switchAdminSubtab('tab-audit')" id="btn-admin-subtab-audit" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">gavel</span>
+            <span>Auditoría Forense & Actas</span>
+          </button>
+          <button type="button" onclick="switchAdminSubtab('tab-vault')" id="btn-admin-subtab-vault" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">inventory_2</span>
+            <span>Bóveda Documental</span>
+          </button>
+        </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-              <thead class="text-slate-400 uppercase bg-slate-900/60 border-b border-slate-700">
-                <tr>
-                  <th class="p-3.5">Propiedad</th>
-                  <th class="p-3.5">Ubicación</th>
-                  <th class="p-3.5">Propietario</th>
-                  <th class="p-3.5">Caja Fuerte / Precinto</th>
-                  <th class="p-3.5">Salud</th>
-                  <th class="p-3.5">Última Visita</th>
-                  <th class="p-3.5">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="admin-properties-tbody" class="divide-y divide-slate-700/60">
-                <!-- Se llena dinámicamente desde js/admin.js con filas interactivas clickables -->
-              </tbody>
-            </table>
+        <!-- PESTAÑA 1: CALENDARIO & AGENDAS DEL MES -->
+        <div id="admin-sec-calendar" class="admin-tab-content">
+          <div class="bg-slate-800/90 rounded-3xl p-6 border border-amber-400/30 shadow-2xl mb-8">
+            
+            <!-- HEADER DE NAVEGACIÓN DEL CALENDARIO -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-700/80 pb-4">
+              <div>
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-widest mb-1">
+                  <span class="material-symbols-outlined text-sm">calendar_month</span>
+                  <span>Operaciones & Logística en Pasto y Nariño</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <h3 id="calendar-month-year-title" class="text-2xl font-extrabold text-white">Septiembre 2026</h3>
+                  <div class="flex items-center gap-1 bg-slate-900/80 rounded-xl p-1 border border-slate-700">
+                    <button type="button" onclick="navigateAdminCalendar(-1)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Mes anterior">
+                      <span class="material-symbols-outlined text-sm">chevron_left</span>
+                    </button>
+                    <button type="button" onclick="goToAdminCalendarToday()" class="px-2.5 py-1 text-[11px] font-bold bg-amber-500/20 text-amber-300 rounded-lg hover:bg-amber-500/30 transition-all cursor-pointer">
+                      Hoy
+                    </button>
+                    <button type="button" onclick="navigateAdminCalendar(1)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-all cursor-pointer" aria-label="Mes siguiente">
+                      <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTÓN NUEVA CITA & LEYENDA -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 text-[11px] bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-700 text-slate-300">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Completada</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Programada</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> En Ruta</span>
+                </div>
+                <button type="button" onclick="openNewAppointmentModal()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition-all cursor-pointer">
+                  <span class="material-symbols-outlined text-sm">add_circle</span>
+                  <span>+ Agendar Visita</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ENCABEZADOS DE DÍAS DE LA SEMANA -->
+            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <div class="py-1">Lun</div>
+              <div class="py-1">Mar</div>
+              <div class="py-1">Mié</div>
+              <div class="py-1">Jue</div>
+              <div class="py-1">Vie</div>
+              <div class="py-1 text-amber-400/80">Sáb</div>
+              <div class="py-1 text-amber-400/80">Dom</div>
+            </div>
+
+            <!-- GRILLA DINÁMICA DE DÍAS -->
+            <div id="admin-calendar-grid" class="grid grid-cols-7 gap-2 min-h-[460px]">
+              <!-- Días inyectados dinámicamente -->
+            </div>
+
           </div>
         </div>
 
-        <!-- MÓDULO DE AUDITORÍA FORENSE & EXPEDIENTES PROBATORIOS LEGALES -->
-        <div class="bg-slate-800/90 rounded-3xl p-6 border border-amber-400/30 shadow-2xl mb-8">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
-            <div>
-              <div class="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-widest mb-1">
-                <span class="material-symbols-outlined text-sm">gavel</span>
-                <span>Auditoría Legal & Trazabilidad Forense</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-white">Registro de Consentimientos & Cadena de Custodia Criptográfica</h3>
-              <p class="text-xs text-slate-400">Validación de aceptación de términos, Habeas Data (Ley 1581) y generación de expedientes probatorios.</p>
+        <!-- PESTAÑA 2: TABLA DE INMUEBLES & BÓVEDA -->
+        <div id="admin-sec-properties" class="admin-tab-content hidden">
+          <div class="bg-slate-800/80 rounded-3xl p-6 border border-slate-700/60 shadow-xl mb-8">
+            <div class="flex justify-between items-center mb-6">
+              <h3 class="text-lg font-extrabold text-white">Directorio de Inmuebles & Bóveda de Llaves</h3>
+              <span class="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-3 py-1 rounded-full border border-cyan-800">Cifrado SHA-256 Activo</span>
             </div>
-            <button onclick="executePericialValidation()" class="px-4 py-2 bg-gradient-to-r from-amber-500/20 to-amber-600/30 hover:from-amber-500/30 hover:to-amber-600/40 text-amber-300 text-xs font-mono font-bold rounded-xl border border-amber-500/50 flex items-center gap-1.5 shadow-lg hover:scale-105 transition-all cursor-pointer shrink-0" title="Haga clic para validar cualquier radicado, titular o hash SHA-256">
-              <span class="material-symbols-outlined text-sm text-amber-400">verified_user</span>
-              <span>⚖️ Validador Pericial & Notarial</span>
-            </button>
-          </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-              <thead class="text-slate-400 uppercase bg-slate-900/80 border-b border-slate-700">
-                <tr>
-                  <th class="p-3.5">ID Radicado</th>
-                  <th class="p-3.5">Titular & Contacto</th>
-                  <th class="p-3.5">Propiedad</th>
-                  <th class="p-3.5">Bóveda & Precinto</th>
-                  <th class="p-3.5">Consentimiento Legal</th>
-                  <th class="p-3.5">Prueba Documental</th>
-                </tr>
-              </thead>
-              <tbody id="admin-audit-tbody" class="divide-y divide-slate-700/60">
-                <!-- Se llena dinámicamente desde js/admin.js -->
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-slate-400 uppercase bg-slate-900/60 border-b border-slate-700">
+                  <tr>
+                    <th class="p-3.5">Propiedad</th>
+                    <th class="p-3.5">Ubicación</th>
+                    <th class="p-3.5">Propietario</th>
+                    <th class="p-3.5">Caja Fuerte / Precinto</th>
+                    <th class="p-3.5">Salud</th>
+                    <th class="p-3.5">Última Visita</th>
+                    <th class="p-3.5">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-properties-tbody" class="divide-y divide-slate-700/60">
+                  <!-- Se llena dinámicamente desde js/admin.js -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- MÓDULO ENTERPRISE: BÓVEDA DOCUMENTAL VERSIONADA & CUSTODIA DE FIRMAS (ISO 15489 / LEY 527) -->
-        <div class="bg-slate-800/90 rounded-3xl p-6 border border-cyan-500/30 shadow-2xl mb-8">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
-            <div>
-              <div class="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-widest mb-1">
-                <span class="material-symbols-outlined text-sm">folder_managed</span>
-                <span>Bóveda Documental Versionada & Custodia Global (ISO 15489 / ISO 27001)</span>
+        <!-- PESTAÑA 3: MÓDULO DE AUDITORÍA FORENSE & EXPEDIENTES PROBATORIOS LEGALES -->
+        <div id="admin-sec-audit" class="admin-tab-content hidden">
+          <div class="bg-slate-800/90 rounded-3xl p-6 border border-amber-400/30 shadow-2xl mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+              <div>
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-widest mb-1">
+                  <span class="material-symbols-outlined text-sm">gavel</span>
+                  <span>Auditoría Legal & Trazabilidad Forense</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-white">Registro de Consentimientos & Cadena de Custodia Criptográfica</h3>
+                <p class="text-xs text-slate-400">Validación de aceptación de términos, Habeas Data (Ley 1581) y generación de expedientes probatorios.</p>
               </div>
-              <h3 class="text-lg font-extrabold text-white">Políticas, Contratos Notariales & Actas Firmadas (Dual: Digital / Presencial)</h3>
-              <p class="text-xs text-slate-400">Control de versiones inmutables, sellado criptográfico SHA-256 y trazabilidad de firmas notariales físicas escaneadas.</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="CasaGuardianDocs.promptUploadSignedDocument()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-lg flex items-center gap-1.5 transition-all">
-                <span class="material-symbols-outlined text-sm">upload_file</span>
-                <span>+ Subir Acta / Firma Presencial</span>
+              <button onclick="executePericialValidation()" class="px-4 py-2 bg-gradient-to-r from-amber-500/20 to-amber-600/30 hover:from-amber-500/30 hover:to-amber-600/40 text-amber-300 text-xs font-mono font-bold rounded-xl border border-amber-500/50 flex items-center gap-1.5 shadow-lg hover:scale-105 transition-all cursor-pointer shrink-0" title="Haga clic para validar cualquier radicado, titular o hash SHA-256">
+                <span class="material-symbols-outlined text-sm text-amber-400">verified_user</span>
+                <span>⚖️ Validador Pericial & Notarial</span>
               </button>
             </div>
-          </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-              <thead class="text-slate-400 uppercase bg-slate-900/80 border-b border-slate-700">
-                <tr>
-                  <th class="p-3.5">Código Doc</th>
-                  <th class="p-3.5">Título & Normativa</th>
-                  <th class="p-3.5">Versión</th>
-                  <th class="p-3.5">Modalidad de Firma</th>
-                  <th class="p-3.5">Hash SHA-256</th>
-                  <th class="p-3.5">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="admin-docs-vault-tbody" class="divide-y divide-slate-700/60">
-                <!-- Se llena dinámicamente desde js/document-manager.js -->
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-slate-400 uppercase bg-slate-900/80 border-b border-slate-700">
+                  <tr>
+                    <th class="p-3.5">ID Radicado</th>
+                    <th class="p-3.5">Titular & Contacto</th>
+                    <th class="p-3.5">Propiedad</th>
+                    <th class="p-3.5">Bóveda & Precinto</th>
+                    <th class="p-3.5">Consentimiento Legal</th>
+                    <th class="p-3.5">Prueba Documental</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-audit-tbody" class="divide-y divide-slate-700/60">
+                  <!-- Se llena dinámicamente desde js/admin.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 4: MÓDULO ENTERPRISE: BÓVEDA DOCUMENTAL VERSIONADA & CUSTODIA DE FIRMAS -->
+        <div id="admin-sec-vault" class="admin-tab-content hidden">
+          <div class="bg-slate-800/90 rounded-3xl p-6 border border-cyan-500/30 shadow-2xl mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
+              <div>
+                <div class="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-widest mb-1">
+                  <span class="material-symbols-outlined text-sm">folder_managed</span>
+                  <span>Bóveda Documental Versionada & Custodia Global (ISO 15489 / ISO 27001)</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-white">Políticas, Contratos Notariales & Actas Firmadas (Dual: Digital / Presencial)</h3>
+                <p class="text-xs text-slate-400">Control de versiones inmutables, sellado criptográfico SHA-256 y trazabilidad de firmas notariales físicas escaneadas.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="CasaGuardianDocs.promptUploadSignedDocument()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-lg flex items-center gap-1.5 transition-all">
+                  <span class="material-symbols-outlined text-sm">upload_file</span>
+                  <span>+ Subir Acta / Firma Presencial</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-slate-300">
+                <thead class="text-slate-400 uppercase bg-slate-900/80 border-b border-slate-700">
+                  <tr>
+                    <th class="p-3.5">Código Doc</th>
+                    <th class="p-3.5">Título & Normativa</th>
+                    <th class="p-3.5">Versión</th>
+                    <th class="p-3.5">Modalidad de Firma</th>
+                    <th class="p-3.5">Hash SHA-256</th>
+                    <th class="p-3.5">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-docs-vault-tbody" class="divide-y divide-slate-700/60">
+                  <!-- Se llena dinámicamente desde js/document-manager.js -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1902,6 +1988,113 @@
           <span>Activar por WhatsApp</span>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: DETALLE DE AGENDA DEL DÍA (POR HORA & OFICIAL)
+       ========================================================================== -->
+  <div id="admin-day-agenda-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content max-w-2xl bg-slate-900 text-white border border-amber-400/40 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+      <button class="modal-close" onclick="closeDayAgendaModal()" aria-label="Cerrar">&times;</button>
+      
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-[#08182B] border border-amber-400/60 flex items-center justify-center p-0.5 shadow-lg text-amber-400 text-2xl shrink-0">
+          <span class="material-symbols-outlined">schedule</span>
+        </div>
+        <div>
+          <h2 id="day-agenda-modal-date" class="text-lg font-extrabold text-white">Agenda de Operaciones</h2>
+          <span class="text-xs text-slate-400">Cronograma de visitas técnicas y oficiales asignados en ruta</span>
+        </div>
+      </div>
+
+      <div id="day-agenda-events-list" class="space-y-3 mb-6">
+        <!-- Inyectado dinámicamente -->
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-3 border-t border-slate-800 pt-4">
+        <button type="button" onclick="openNewAppointmentModal(currentSelectedAgendaDate)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-xl border border-slate-700 transition-all flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span>Agregar Visita a este Día</span>
+        </button>
+        <button type="button" onclick="closeDayAgendaModal()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 text-xs font-extrabold rounded-xl transition-all cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: AGENDAR NUEVA VISITA / CITA MANUAL DE CUSTODIA
+       ========================================================================== -->
+  <div id="admin-new-appointment-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content max-w-lg bg-slate-900 text-white border border-amber-400/40 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+      <button class="modal-close" onclick="closeNewAppointmentModal()" aria-label="Cerrar">&times;</button>
+      
+      <div class="flex items-center gap-3 border-b border-slate-800 pb-4 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-[#08182B] border border-amber-400/60 flex items-center justify-center p-0.5 shadow-lg text-amber-400 text-2xl shrink-0">
+          <span class="material-symbols-outlined">event_available</span>
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Agendar Visita de Custodia</h2>
+          <span class="text-xs text-slate-400">Programar inspección con reagendamiento automático</span>
+        </div>
+      </div>
+
+      <form id="admin-new-appointment-form" onsubmit="handleSaveNewAppointment(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-prop-select">Inmueble / Cliente</label>
+          <select id="appt-prop-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400">
+            <option value="casa-pasto">Villa Serena — Morasurco, Pasto (Carlos Gómez)</option>
+            <option value="finca-narino">Finca El Encanto — Chachagüí (Dra. Martha Rosero)</option>
+            <option value="cabana-cocha">Cabaña Los Pinos — La Cocha (Arq. Felipe Narváez)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-date">Fecha de Visita</label>
+            <input type="date" id="appt-date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" required />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-time">Hora Programada</label>
+            <input type="time" id="appt-time" value="10:00" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-officer">Oficial Asignado</label>
+            <select id="appt-officer" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+              <option value="Sgt. Jairo Muñoz">Sgt. Jairo Muñoz</option>
+              <option value="Oficial Andrés Bolaños">Oficial Andrés Bolaños</option>
+              <option value="Oficial Javier Benavides">Oficial Javier Benavides</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-freq">Frecuencia Contractual</label>
+            <select id="appt-freq" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400">
+              <option value="quincenal">Quincenal (Cada 14 días)</option>
+              <option value="semanal">Semanal (Cada 7 días)</option>
+              <option value="mensual">Mensual (Cada 30 días)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-300 uppercase mb-1" for="appt-type">Tipo de Inspección / Notas</label>
+          <input type="text" id="appt-type" value="Inspección Integral 45 Puntos & Telemetría" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeNewAppointmentModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-extrabold rounded-xl shadow-lg cursor-pointer">
+            Guardar en Calendario
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

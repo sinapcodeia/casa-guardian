@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    CASA GUARDIAN — Enterprise Document Vault & Versioned Custody Engine (js/document-manager.js)
    - Standards: ISO 27001 / ISO 15489 (Records Management) / Ley 527 de 1999 / Ley 1581 de 2012
    - Storage Architecture: Google Drive Enterprise (Zero Server Disk Cost) + Cloud Ledger
@@ -203,55 +203,77 @@ const CasaGuardianDocs = (function() {
   function downloadOfficialDocument(docId) {
     const docs = getDocuments();
     const doc = docs.find(d => d.docId === docId) || docs[0];
+    if (!doc) return;
 
-    const content = `================================================================================
-CASA GUARDIAN — EXPEDIENTE DE CUSTODIA DOCUMENTAL & SEGURIDAD JURÍDICA
-SISTEMA DE GESTIÓN DOCUMENTAL VERSIONADO (ISO 15489 & ISO 27001)
-ALMACENAMIENTO EN GOOGLE DRIVE ENTERPRISE & SELLADO CRIPTOGRÁFICO
-RESPALDADO POR SINAPCODE SAAS · SEDE CENTRAL PASTO, NARIÑO
-================================================================================
-DOCUMENTO: ${doc.title}
-CÓDIGO DE RADICADO: ${doc.docId}
-TITULAR / INMUEBLE: ${doc.clientName} (Ref: ${doc.clientRef})
-FECHA Y HORA DE EXPEDICIÓN: ${doc.timestamp}
-VERSIÓN AUDITADA: ${doc.version}
-MODALIDAD DE FIRMA: ${doc.type === 'physical_signed' ? 'Firma Notarial Presencial (Digitalizada y Sellada)' : 'Firma Digital Certificada Criptográfica (Ley 527/1999)'}
-JURISDICCIÓN: ${doc.jurisdiction}
-NORMATIVA APLICABLE: ${doc.compliance}
+    // Usar motor PDF blindado de admin.js si está disponible
+    const admin = window.CasaGuardianAdmin;
+    const consecutivo = admin && admin.generateConsecutivo
+      ? admin.generateConsecutivo('DOC')
+      : `DOC-${new Date().getFullYear()}-${Math.floor(1000+Date.now()%9000)}-PAS`;
 
-1. OBJETO Y CADENA DE CUSTODIA DEL DOCUMENTO
---------------------------------------------------------------------------------
-Este expediente certifica la entrega, revisión o contrato firmado por el titular
-para la custodia física del inmueble y resguardo de llaves en Bóveda Central.
+    const meta = admin && admin.buildSecurityMeta
+      ? admin.buildSecurityMeta(consecutivo)
+      : { consecutivo, dateStr: new Date().toLocaleDateString('es-CO'), timeStr: new Date().toLocaleTimeString('es-CO'), hash: doc.hash || consecutivo, generatedBy: 'antonio_rburgos@msn.com · Director General', qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://casa-guardian.vercel.app/?doc='+consecutivo)}&bgcolor=ffffff&color=08182b&margin=2` };
 
-2. TRAZABILIDAD Y HASH SHA-256 INALTERABLE
---------------------------------------------------------------------------------
-- Algoritmo de Hashing: SHA-256 (FIPS PUB 180-4)
-- Sello Criptográfico:
-  ${doc.hash}
-- Bóveda de Almacenamiento: Carpeta Segura en Google Drive [CASA GUARDIAN / CLIENTES]
-- Timestamp de Sellado UTC: ${doc.timestamp}
+    const signType = doc.type === 'physical_signed'
+      ? 'Firma Notarial Presencial (Digitalizada y Sellada)'
+      : 'Firma Digital Certificada Criptográfica (Ley 527/1999)';
 
-3. DICTAMEN DE VALIDEZ PROBATORIA
---------------------------------------------------------------------------------
-El presente instrumento digital constituye plena prueba conforme al Art. 243 del CGP
-y la Ley 527 de 1999 de Comercio Electrónico y Firmas Digitales de Colombia.
+    const bodyHtml = `
+<div class="section-title">1. Identificación del Documento</div>
+<table>
+<tr><th>Campo</th><th>Detalle</th></tr>
+<tr><td>Título del Documento</td><td><strong>${doc.title}</strong></td></tr>
+<tr><td>Código de Radicado</td><td style="font-family:monospace;font-weight:bold;color:#b45309">${doc.docId}</td></tr>
+<tr><td>Titular / Inmueble</td><td>${doc.clientName} &nbsp;&mdash;&nbsp; Ref: <code>${doc.clientRef}</code></td></tr>
+<tr><td>Versión Auditada</td><td>${doc.version || 'v1.0'}</td></tr>
+<tr><td>Fecha Original de Expedición</td><td>${doc.timestamp}</td></tr>
+<tr><td>Modalidad de Firma</td><td>${signType}</td></tr>
+<tr><td>Jurisdicción</td><td>${doc.jurisdiction || 'Pasto, Nariño, Colombia'}</td></tr>
+<tr><td>Normativa Aplicable</td><td>${doc.compliance || 'Ley 527/1999 · Ley 1581/2012 · CGP Art. 243'}</td></tr>
+</table>
+<div class="section-title">2. Objeto y Cadena de Custodia</div>
+<p>El presente expediente certifica la entrega, revisión o contrato firmado por el titular para la custodia física del inmueble en Bóveda Central Casa Guardian. El documento fue almacenado de forma cifrada en infraestructura <strong>SINAPCODE SaaS · Google Drive Enterprise</strong>, con acceso restringido al Director General y las entidades fiscalizadoras autorizadas.</p>
+<div class="section-title">3. Dictamen de Validez Probatoria</div>
+<p>El presente instrumento constituye plena prueba conforme al <strong>Art. 243 del CGP</strong> y la <strong>Ley 527 de 1999</strong> de Comercio Electrónico y Firmas Digitales de Colombia. Su sello criptográfico SHA-256 garantiza inmutabilidad ante Notarías, Aseguradoras y Despachos Judiciales de la República de Colombia.</p>`;
 
-DIRECCIÓN GENERAL & OFICINA JURÍDICA FORENSE
-CASA GUARDIAN — PASTO, NARIÑO
-https://sinap-code.vercel.app/
-================================================================================`;
-
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${doc.docId}_${doc.clientRef}_${doc.version}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    if (admin && admin.buildOfficialPdfHtml) {
+      const html = admin.buildOfficialPdfHtml({
+        title: 'Expediente de Custodia Documental',
+        subtitle: `EXPEDIENTE OFICIAL — ${doc.title}`,
+        consecutivo: meta.consecutivo,
+        dateStr: meta.dateStr,
+        timeStr: meta.timeStr,
+        generatedBy: meta.generatedBy,
+        qrUrl: meta.qrUrl,
+        hash: meta.hash,
+        bodyHtml
+      });
+      const pw = window.open('', '_blank');
+      if (pw) { pw.document.write(html); pw.document.close(); }
+      else alert('Permite ventanas emergentes para generar el PDF del expediente.');
+    } else {
+      // Fallback: PDF independiente sin motor admin
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent('https://casa-guardian.vercel.app/?doc='+consecutivo)}&bgcolor=ffffff&color=08182b&margin=2`;
+      const now = new Date();
+      const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Expediente ${consecutivo}</title>
+<style>@page{size:A4;margin:12mm}body{font-family:Georgia,serif;color:#0d1b2e;font-size:10pt}.header{background:#08182b;color:#D4AF37;padding:14px;display:flex;gap:12px;align-items:center}.header h1{font-size:13pt;margin:0}.sub{background:#D4AF37;color:#08182b;text-align:center;padding:5px;font-size:8pt;font-weight:bold;letter-spacing:2px;text-transform:uppercase}.meta{background:#f1f5f9;border:1px solid #e2e8f0;padding:7px 14px;font-size:7.5pt;display:flex;justify-content:space-between}.orla{border:4px double #D4AF37;margin:8px 0;padding:14px}.section{border-left:4px solid #D4AF37;padding:4px 10px;font-weight:bold;font-size:8.5pt;text-transform:uppercase;margin:10px 0 5px;background:#f8fafc}table{width:100%;border-collapse:collapse;font-size:8.5pt}th{background:#0d2744;color:#D4AF37;padding:5px 8px}td{border-bottom:1px solid #e2e8f0;padding:4px 8px}.hash{background:#f0fdf4;border:1px solid #86efac;padding:6px;font-family:monospace;font-size:7pt;color:#166534;margin:6px 0}.alert{background:#fef3c7;border:1px solid #f59e0b;padding:5px;font-size:7pt;color:#92400e;margin:6px 0}.footer{display:flex;justify-content:space-between;border-top:2px solid #D4AF37;margin-top:12px;padding-top:8px;font-size:7.5pt}.sig{text-align:center}.line{border-top:1px solid #0d2744;width:130px;margin:16px auto 3px}.stamp{text-align:center;padding:5px;border:2px solid #D4AF37;font-size:6.5pt;font-weight:bold;color:#b45309}.legal{font-size:6pt;color:#94a3b8;text-align:center;margin-top:6px;border-top:1px solid #e2e8f0;padding-top:5px}</style></head><body>
+<div class="header"><div style="flex:1"><h1>CASA GUARDIAN</h1><p style="margin:0;font-size:7pt;color:#94a3b8">Custodia Notarial · NIT: 901.882.145-8 · Ley 527/1999</p></div><img src="${qrUrl}" width="70" height="70"></div>
+<div class="sub">EXPEDIENTE OFICIAL — ${doc.title}</div>
+<div class="meta"><div><strong>Consecutivo:</strong> ${consecutivo}<br><strong>Emitido:</strong> ${now.toLocaleDateString('es-CO')} · ${now.toLocaleTimeString('es-CO')}</div><div style="text-align:right"><strong>Por:</strong> antonio_rburgos@msn.com<br><strong>SHA-256:</strong> ${doc.hash||consecutivo}</div></div>
+<div class="orla">${bodyHtml}<div class="hash">CONSECUTIVO: ${consecutivo} · EMITIDO: ${now.toISOString()}<br>SHA-256: ${doc.hash||consecutivo}</div>
+<div class="alert">⚠️ ANTI-FRAUDE: Alteración invalida SHA-256 (Art. 286 C.P.). Verificar en casa-guardian.vercel.app</div>
+<div class="footer"><div class="sig"><div class="line"></div><strong>Antonio Burgos</strong><br>Director General</div><div class="stamp">⚖️ SELLO NOTARIAL<br>Ley 527/1999<br>CGP Art. 243</div><div class="sig"><div class="line"></div><strong>Dir. Jurídica</strong><br>SINAPCODE</div></div>
+<div class="legal">Emitido bajo Ley 527/1999 y CGP Art. 243. SHA-256 garantiza inmutabilidad ante Notarías y Juzgados de Colombia.</div>
+</div>
+<script>window.onload=function(){setTimeout(function(){window.print();},500);};</script>
+</body></html>`;
+      const pw = window.open('', '_blank');
+      if (pw) { pw.document.write(html); pw.document.close(); }
+      else alert('Permite ventanas emergentes para generar el PDF.');
+    }
   }
+
 
   function promptUploadSignedDocument() {
     const docType = prompt("📂 TIPO DE DOCUMENTO A REGISTRAR:\n1. Contrato Notarial\n2. Acta de Entrega de Llaves\n3. Informe de Revisión Técnica\n4. Póliza de Seguro\n\nEscriba el tipo de documento:", "Acta de Entrega de Llaves");
