@@ -523,10 +523,6 @@ window.downloadWorkOrderDoc = function(repId, encodedTitle, cost, propName, cont
     }
   }
 };
-  } else {
-    alert("Por favor permite las ventanas emergentes en tu navegador para generar y descargar tu Orden de Trabajo.");
-  }
-};
 
 /**
  * RENDERIZA EL TIMELINE CRONOLÓGICO DE CUSTODIA & PRÓXIMAS VISITAS

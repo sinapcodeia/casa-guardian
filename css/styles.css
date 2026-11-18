@@ -1007,7 +1007,7 @@ input::placeholder, textarea::placeholder {
 .mobile-bottom-nav {
   display: none;
   position: fixed;
-  bottom: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   left: 1rem;
   right: 1rem;
   height: 64px;
