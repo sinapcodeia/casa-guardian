@@ -468,120 +468,9 @@ a:hover {
   color: #CBD5E1 !important;
 }
 
-/* 4 PILARES DINÁMICOS EN CRISTAL */
-.pillars-grid {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-}
+/* 4 PILARES MIGRADO A BENTO GRID */
 
-.pillar-card {
-  background: rgba(17, 17, 15, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-  transition: all var(--transition-normal);
-  display: flex;
-  flex-direction: column;
-}
-
-.pillar-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
-  border-color: var(--color-coral);
-}
-
-.pillar-card-header {
-  position: relative;
-  height: 190px;
-  overflow: hidden;
-}
-
-.pillar-card-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--transition-smooth);
-}
-
-.pillar-card:hover .pillar-card-img {
-  transform: scale(1.06);
-}
-
-.pillar-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(17, 17, 15, 0.85) 0%, transparent 60%);
-  display: flex;
-  align-items: flex-end;
-  padding: 1rem;
-}
-
-.pillar-card-badge {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(8px);
-  color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-full);
-}
-
-.pillar-card-body {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  flex: 1;
-}
-
-.pillar-title {
-  font-size: 1.2rem;
-  color: #FFFFFF;
-  font-weight: 800;
-}
-
-.pillar-desc {
-  font-size: 0.925rem;
-  color: #94A3B8;
-  line-height: 1.6;
-}
-
-/* TABLA COMPARATIVA "LA DIFERENCIA" FLOTANTE EN CRISTAL */
-.comparison-table-card {
-  max-width: 1050px;
-  margin: 0 auto;
-  background: rgba(17, 17, 15, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
-}
-
-.comparison-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.comparison-col-traditional {
-  padding: 3rem;
-  background: rgba(239, 68, 68, 0.08);
-  border-right: 1px solid rgba(239, 68, 68, 0.2);
-}
-
-.comparison-col-guardian {
-  padding: 3rem;
-  background: rgba(17, 17, 15, 0.9);
-  color: #FFFFFF;
-}
+/* COMPARATIVA MIGRADA A GRID NATIVO */
 
 /* AI SCANNER & CERTIFICADO */
 .ai-scanner-container {
@@ -659,50 +548,7 @@ a:hover {
   color: #E2E8F0 !important;
 }
 
-/* CALCULADORA DE PLANES FLOTANTE EN CRISTAL TRANSLÚCIDO */
-.pricing-calculator-container {
-  max-width: 1050px;
-  margin: 0 auto;
-  background: rgba(17, 17, 15, 0.62) !important;
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-}
-
-.calc-inputs-panel {
-  padding: 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  background: rgba(17, 17, 15, 0.45) !important;
-}
-
-.calc-inputs-panel .form-label {
-  color: #F1F5F9 !important;
-}
-
-.calc-inputs-panel .form-select {
-  background: rgba(17, 17, 15, 0.7) !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-.calc-results-panel {
-  padding: 3rem;
-  background: rgba(11, 11, 9, 0.75) !important;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  color: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
-}
+/* CALCULADORA ESTILIZADA EN LÍNEA 170 */
 
 .form-group {
   display: flex;
@@ -841,61 +687,13 @@ input::placeholder, textarea::placeholder {
   border-top: 1px solid rgba(255,255,255,0.06);
 }
 
-.footer-grid {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
-  gap: 3rem;
-}
-
-.footer-col-title {
-  color: #FFFFFF;
-  font-size: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.footer-links {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.footer-link {
-  color: #94A3B8;
-  font-size: 0.9rem;
-}
-
-.footer-link:hover {
-  color: #FFFFFF;
-}
-
-.footer-bottom {
-  max-width: 1240px;
-  margin: 4rem auto 0 auto;
-  padding: 2rem 1.5rem 0 1.5rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #94A3B8;
-  font-size: 0.85rem;
-}
+/* FOOTER ESTILIZADO CON .footer-fluid-blend */
 
 @media (max-width: 1024px) {
-  .pillars-grid { grid-template-columns: repeat(2, 1fr); }
-  .pricing-calculator-container { grid-template-columns: 1fr; }
-  .comparison-grid { grid-template-columns: 1fr; }
   .nav-links { display: none; }
 }
 
-@media (max-width: 640px) {
-  .pillars-grid { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
-}
+
 
 /* ==========================================================================
    BENTO GRID SYSTEM & LUXURY GLASSMORPHISM (PINTEREST STYLE INSPIRED)
@@ -1049,32 +847,7 @@ input::placeholder, textarea::placeholder {
     width: auto !important;
   }
 
-  .pricing-calculator-container {
-    grid-template-columns: 1fr !important;
-  }
-
-  .calc-inputs-panel, .calc-results-panel {
-    padding: 1.75rem 1.25rem !important;
-  }
-
-  .calc-results-panel {
-    border-left: none !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
-  }
-
-  .comparison-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .comparison-col-traditional {
-    border-right: none !important;
-    border-bottom: 1px solid rgba(239, 68, 68, 0.2) !important;
-    padding: 2rem 1.25rem !important;
-  }
-
-  .comparison-col-guardian {
-    padding: 2rem 1.25rem !important;
-  }
+  
 
   .modal-content {
     padding: 1.5rem 1.25rem !important;
@@ -1281,39 +1054,7 @@ input::placeholder, textarea::placeholder {
   transform: translateX(4px);
 }
 
-/* ==========================================================================
-   DEV CONSOLE DISCRETO — ACCESO A PROTOTIPOS SIN MANCHAR NAVBAR PÚBLICO
-   ========================================================================== */
-.dev-console-trigger {
-  position: fixed;
-  bottom: 2rem;
-  left: 2rem;
-  z-index: 9997;
-}
 
-.dev-console-menu {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0;
-  width: 220px;
-  background: rgba(6, 19, 37, 0.95);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: var(--radius-lg);
-  padding: 0.5rem;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(10px);
-  transition: all var(--transition-fast);
-}
-
-.dev-console-trigger:hover .dev-console-menu,
-.dev-console-menu:hover {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
 
 
 

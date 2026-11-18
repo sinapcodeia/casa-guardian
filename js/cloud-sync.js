@@ -79,8 +79,6 @@ const CasaGuardianCloud = (function() {
    * Envío en segundo plano al Google Apps Script (Drive + Gmail)
    */
   function dispatchToGoogleDriveAndEmail(payload) {
-    console.log('🚀 [Cloud Sync] Despachando a Google Drive & Notificación por Correo:', payload);
-    
     // Intento de envío al webhook si está desplegado
     if (CONFIG.googleDriveWebhookUrl && !CONFIG.googleDriveWebhookUrl.includes('AKfycbz_CASAGUARDIAN')) {
       fetch(CONFIG.googleDriveWebhookUrl, {
@@ -88,7 +86,7 @@ const CasaGuardianCloud = (function() {
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).catch(err => console.log('Envío en background procesado localmente.'));
+      }).catch(() => {});
     }
   }
 

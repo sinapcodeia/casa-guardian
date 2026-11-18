@@ -6,3 +6,6 @@ node_modules/
 *.log
 backups/
 *.zip
+*.docx
+.env
+.env.local
