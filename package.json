@@ -1,4 +1,8 @@
 {
+  "name": "casa-guardian",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Plataforma web de custodia técnica, inspección y supervisión inmobiliaria para propietarios ausentes en Pasto y Nariño.",
   "devDependencies": {
     "sharp": "^0.35.4"
   }
