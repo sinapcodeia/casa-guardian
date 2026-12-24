@@ -5,6 +5,8 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initViewSwitcher();
+  initSeasonalTheme();
+  initScrollProgressBar();
   initDynamicWordSwitcher();
   initSmoothScroll();
   initAutoHidingNavbar();
@@ -16,6 +18,64 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroVideoScrollScrubbing();
   initScrollAwareConcierge();
 });
+
+/* --------------------------------------------------------------------------
+   0. TEMÁTICA ESTACIONAL DINÁMICA & BARRA DE PROGRESO (SOBRIEDAD DE LUJO)
+   -------------------------------------------------------------------------- */
+function initSeasonalTheme() {
+  const bannerText = document.getElementById('seasonal-banner-text');
+  const banner = document.getElementById('seasonal-banner');
+  if (!bannerText || !banner) return;
+
+  const month = new Date().getMonth(); // 0 = Enero ... 11 = Diciembre
+  const seasonalThemes = {
+    0:  { text: 'AÑO NUEVO · EMPIEZA 2027 CON TU CASA PROTEGIDA', accent: '#38BDF8', border: 'rgba(56,189,248,0.4)' },
+    1:  { text: 'ESCAPADAS DE FEBRERO · PASTO & NARIÑO', accent: '#F472B6', border: 'rgba(244,114,182,0.35)' },
+    2:  { text: 'MES DE LA MUJER · CUIDADO Y TRANQUILIDAD EN CASA', accent: '#E879F9', border: 'rgba(232,121,249,0.35)' },
+    3:  { text: 'SEMANA SANTA · VIAJA TRANQUILO, CUIDAMOS TU HOGAR', accent: '#D4AF37', border: 'rgba(212,175,55,0.4)' },
+    4:  { text: 'MES DE LA MADRE · PROTEGE EL HOGAR DE QUIEN AMAS', accent: '#FB7185', border: 'rgba(251,113,133,0.35)' },
+    5:  { text: 'VACACIONES DE MITAD DE AÑO · PASTO & NARIÑO', accent: '#FBBF24', border: 'rgba(251,191,36,0.4)' },
+    6:  { text: 'TEMPORADA DE VIAJES · CUSTODIA EN PASTO & NARIÑO', accent: '#38BDF8', border: 'rgba(56,189,248,0.4)' },
+    7:  { text: 'CUIDADO Y CUSTODIA DE CASAS · PASTO & NARIÑO', accent: '#D4AF37', border: 'rgba(212,175,55,0.4)' },
+    8:  { text: 'AMOR Y AMISTAD · VIAJA SIN PREOCUPACIONES', accent: '#F472B6', border: 'rgba(244,114,182,0.35)' },
+    9:  { text: 'RECUPERA TU TRANQUILIDAD · PASTO & NARIÑO', accent: '#FB923C', border: 'rgba(251,146,60,0.4)' },
+    10: { text: 'PREPARA TUS VACACIONES DE FIN DE AÑO · PASTO & NARIÑO', accent: '#D4AF37', border: 'rgba(212,175,55,0.4)' },
+    11: { text: 'NAVIDAD & FIN DE AÑO · VIAJA EN PAZ, CUIDAMOS TU CASA', accent: '#D4AF37', border: 'rgba(212,175,55,0.48)' }
+  };
+
+  const current = seasonalThemes[month] || seasonalThemes[11];
+  bannerText.textContent = current.text;
+  banner.style.borderColor = current.border;
+  document.documentElement.style.setProperty('--accent-season', current.accent);
+}
+
+function initScrollProgressBar() {
+  const bar = document.getElementById('scroll-progress-bar');
+  const navbar = document.querySelector('.navbar');
+  if (!bar && !navbar) return;
+
+  let ticking = false;
+  const update = () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    if (bar && docHeight > 0) {
+      const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+      bar.style.width = `${pct.toFixed(2)}%`;
+    }
+    if (navbar) {
+      navbar.classList.toggle('is-scrolled', scrollTop > 40);
+    }
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+  update();
+}
 
 /* --------------------------------------------------------------------------
    1. CAMBIADOR DINÁMICO DE PALABRA EN EL HERO (ALEGRE Y PROFESIONAL)
@@ -471,7 +531,7 @@ window.verifyDemoHash = function() {
 };
 
 window.handleDigitalCheckout = function() {
-  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CARE';
+  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CUIDADO';
   const priceCop = document.getElementById('calc-price-cop')?.textContent || '$320.000 COP / mes';
   const propType = document.getElementById('calc-prop-type')?.selectedOptions[0]?.text || 'Casa Residencial';
   const zone = document.getElementById('calc-zone')?.selectedOptions[0]?.text || 'Casco Urbano Pasto';
@@ -669,14 +729,14 @@ function updatePricingCalculator() {
   const frequency = document.getElementById('calc-frequency')?.value || 'quincenal';
 
   let basePriceCOP = 180000;
-  let planName = 'PLAN ESSENTIAL';
+  let planName = 'PLAN ESENCIAL';
 
   if (frequency === 'quincenal') {
     basePriceCOP = 320000;
-    planName = 'PLAN CARE';
+    planName = 'PLAN CUIDADO';
   } else if (frequency === 'semanal') {
     basePriceCOP = 550000;
-    planName = 'PLAN PREMIUM';
+    planName = 'PLAN TOTAL';
   }
 
   // Ajuste por tipo de inmueble
@@ -752,7 +812,7 @@ function updatePricingCalculator() {
 }
 
 window.handleCalculatorWhatsAppPay = function() {
-  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CARE';
+  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CUIDADO';
   const priceCop = document.getElementById('calc-price-cop')?.textContent || '$320.000 COP / mes';
   const propType = document.getElementById('calc-prop-type')?.selectedOptions[0]?.text || 'Casa Residencial';
   const zone = document.getElementById('calc-zone')?.selectedOptions[0]?.text || 'Casco Urbano Pasto';
@@ -1282,7 +1342,7 @@ function fallbackManualDocPrompt() {
    GENERADOR DE PROPUESTA FORMAL DE CUSTODIA (PDF OFICIAL CON VALIDEZ LEGAL)
    ========================================================================== */
 window.downloadCustodyProposal = function() {
-  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CARE';
+  const planName = document.getElementById('calc-plan-name')?.textContent || 'PLAN CUIDADO';
   const priceCop = document.getElementById('calc-price-cop')?.textContent || '$320.000 COP / mes';
   const priceUsd = document.getElementById('calc-price-usd')?.textContent || '~ $80 USD / mes';
   const propType = document.getElementById('calc-prop-type')?.selectedOptions[0]?.text || 'Casa Residencial';

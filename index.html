@@ -156,7 +156,10 @@
     }
   </script>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-sky-100 selection:text-sky-900">
+<body class="bg-[#050811] text-slate-100 font-sans antialiased selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- BARRA DE PROGRESO DE LECTURA ULTRAFINA -->
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
 
   <!-- ==========================================================================
        HEADER CORPORATIVO DE CUSTODIA & SEGURIDAD INSTITUCIONAL
@@ -231,9 +234,9 @@
         <div class="hero-backdrop"></div>
         <div class="hero-content max-w-4xl mx-auto w-full text-center flex flex-col items-center gap-6">
           
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide shadow-lg">
+          <div id="seasonal-banner" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide shadow-lg">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            CUIDADO Y CUSTODIA DE CASAS · PASTO & NARIÑO
+            <span id="seasonal-banner-text">CUIDADO Y CUSTODIA DE CASAS · PASTO & NARIÑO</span>
           </div>
 
           <!-- Titular Humano, Cercano y Contundente -->
@@ -475,15 +478,15 @@
 
           <div>
             <div class="flex justify-between items-center mb-4">
-              <span class="badge badge-cyan">TARIFARIO DE CUSTODIA TRANSPARENTE</span>
+              <span class="badge badge-cyan">TARIFAS CLARAS</span>
               <span class="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5 rounded-full">✓ Tasa Oficial</span>
             </div>
 
-            <h2 class="text-3xl font-extrabold text-white mb-2" id="calc-plan-name">PLAN CARE</h2>
+            <h2 class="text-3xl font-extrabold text-white mb-2" id="calc-plan-name">PLAN CUIDADO</h2>
 
             <div class="my-4">
-              <div class="text-3xl md:text-4xl font-extrabold text-white tracking-tight animate-pulse-price" id="calc-price-cop">$320.000 COP / mes</div>
-              <div class="text-sky-300 font-mono text-sm mt-1" id="calc-price-usd">~ $80 USD / mes</div>
+              <div class="text-3xl md:text-4xl font-extrabold text-white tracking-tight font-mono tabular-nums animate-pulse-price" id="calc-price-cop">$320.000 COP / mes</div>
+              <div class="text-sky-300 font-mono tabular-nums text-sm mt-1" id="calc-price-usd">~ $80 USD / mes</div>
             </div>
 
             <div class="border-t border-slate-700/60 my-4 pt-4">
@@ -516,7 +519,7 @@
       </div>
 
       <!-- COBERTURA EN PASTO Y NARIÑO -->
-      <div class="glass-container-luxury p-8 rounded-3xl mb-8 text-center">
+      <div class="glass-container-luxury p-8 rounded-3xl mt-14 mb-8 text-center">
           <span class="text-amber-400 font-mono text-[11px] font-bold tracking-widest uppercase mb-1 block">Cobertura en Pasto y Nariño</span>
           <h3 class="text-2xl font-extrabold text-white">Cuidamos tu propiedad donde la tengas</h3>
           <p class="text-slate-300 text-xs mt-1">Llegamos a tu casa en la ciudad, cabaña o finca campestre con la misma dedicación y cuidado.</p>
